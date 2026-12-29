@@ -136,7 +136,7 @@ export function renderReviewBody(result: ReviewResult, blocking: Finding[]): str
   return parts.join("\n\n");
 }
 
-export function renderQaPlan(plan: QaPlan, classification: Classification, runUrl?: string): string {
+export function renderQaPlan(plan: QaPlan, classification: Classification): string {
   const mode = { skip: "⏭️ Skipped", targeted: "🎯 Targeted QA", full: "🧪 Full QA" }[plan.mode];
   const parts = [
     MARKERS.qa,
@@ -148,7 +148,6 @@ export function renderQaPlan(plan: QaPlan, classification: Classification, runUr
     )
       .map(([cat, files]) => `**${cat}**\n${bullets(files.map((f) => `\`${f}\``))}`)
       .join("\n\n")}\n</details>`,
-    runUrl ? `[View QA run](${runUrl})` : "",
     "<sub>Override with the `qa:full` / `qa:targeted` / `qa:skip` labels or `/repopilot qa full`.</sub>",
   ];
   return parts.filter(Boolean).join("\n\n");
@@ -160,6 +159,16 @@ export function renderQaFailure(runUrl: string, suites: string[]): string {
     "## ❌ Adaptive QA failed",
     `The QA run for this pull request failed. Suites: ${suites.map((s) => `\`${s}\``).join(" ") || "—"}.`,
     `[Open the failing run](${runUrl}) to see which tests broke, push a fix, and RepoPilot will re-run QA automatically.`,
+    FOOTER,
+  ].join("\n\n");
+}
+
+export function renderQaSuccess(runUrl: string, suites: string[]): string {
+  return [
+    MARKERS.qa,
+    "## ✅ Adaptive QA passed",
+    `Every selected suite passed. Suites: ${suites.map((s) => `\`${s}\``).join(" ") || "—"}.`,
+    `[View the QA run](${runUrl})`,
     FOOTER,
   ].join("\n\n");
 }
