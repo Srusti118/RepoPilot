@@ -7,6 +7,7 @@
 | [API](API.md) | Feedback and error-report endpoints, and the health check |
 | [Architecture](Architecture.md) | How events flow through the code, and where to make a change |
 | [Workflows](Workflows.md) | Each stage step by step, with diagrams |
+| [Examples](Examples.md) | What RepoPilot posts at each stage |
 | [Decisions](Decisions.md) | Why it works this way, and what each choice costs |
 | [Testing](Testing.md) | Where tests go and how to write one without a network |
 | [Roadmap](Roadmap.md) | What may come next |
