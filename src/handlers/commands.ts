@@ -38,7 +38,7 @@ export const COMMANDS: Record<Command["name"], CommandSpec> = {
 
 /** Parse the first `/repopilot …` line of a comment. Returns null when the comment holds no command. */
 export function parseCommand(body: string): Command | { name: "unknown"; raw: string } | null {
-  const line = body.split(/\r?\n/).find((l) => /^\s*\/repopilot\b/i.test(l));
+  const line = body.split(/\r?\n/).find((l) => /^\s*\/repopilot(?=\s|$)/i.test(l));
   if (!line) return null;
   const [, sub = "help", ...args] = line.trim().split(/\s+/);
   switch (sub.toLowerCase()) {
