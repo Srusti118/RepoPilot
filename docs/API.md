@@ -66,6 +66,6 @@ Error responses are JSON with an `error` field.
 | `422` | Invalid fields, listed in `issues` as `{"path","message"}` |
 | `503` | Intake is off because `REPOPILOT_INTAKE_TOKEN` isn't set |
 
-## Known gap
+## What happens next
 
-Issues created through intake aren't triaged automatically yet: RepoPilot opens them itself, and its issue handler ignores bots. A maintainer can comment `/repopilot analyze` on one to run triage and Developer Mode.
+Issues created through intake are analysed like any other: RepoPilot triages them, and runs Developer Mode on bugs. If you set `triage.onlyWithLabels`, include `user-feedback` and `automated-report` to keep this.

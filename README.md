@@ -47,7 +47,7 @@ flowchart TD
 
 | Stage | Trigger | What RepoPilot does |
 |---|---|---|
-| **Intake** | `POST /api/feedback/:owner/:repo`, `POST /api/errors/:owner/:repo` | Turns in-app feedback and runtime errors into issues. Repeated errors are grouped by fingerprint, so you get one issue with occurrence comments instead of hundreds of duplicates. These issues aren't triaged automatically yet: comment `/repopilot analyze` on one to run triage. |
+| **Intake** | `POST /api/feedback/:owner/:repo`, `POST /api/errors/:owner/:repo` | Turns in-app feedback and runtime errors into issues. Repeated errors are grouped by fingerprint, so you get one issue with occurrence comments instead of hundreds of duplicates. These issues are then analysed like any other. |
 | **Smart Issue Intelligence** | `issues.opened`, `issues.reopened` | Classifies type and severity, pulls out reproduction steps, expected and actual behaviour, and lists what the reporter left out. Applies `type:*` / `severity:*` labels. |
 | **Developer Mode** | Bug issues | With AI on, shows where the bug probably lives, the likely root cause (with a confidence rating), the affected files and functions, a step-by-step fix, and the test cases that prove it. Without AI, it lists the files that best match the report. |
 | **Contributor suggestions** | After Developer Mode | Ranks people by recent commits to the affected files plus CODEOWNERS. By default it only suggests; it never assigns on its own. |
