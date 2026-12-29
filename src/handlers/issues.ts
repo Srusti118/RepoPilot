@@ -27,7 +27,8 @@ export interface IssueData {
 
 /**
  * Issue → triage → Developer Mode → contributor suggestion, posted as a single
- * comment that is updated in place on re-runs.
+ * comment that is updated in place on re-runs. Only triage is essential: if a
+ * later step fails, the comment is posted without it.
  */
 export async function analyzeIssue(ctx: IssueContext, issue: IssueData, options: { force?: boolean } = {}): Promise<void> {
   const { octokit, repo, log, ai, config } = ctx;
@@ -46,22 +47,31 @@ export async function analyzeIssue(ctx: IssueContext, issue: IssueData, options:
   let dev: DeveloperMode | null = null;
   let candidatePaths: string[] = [];
   if (features.developerMode && (triage.type === "bug" || options.force)) {
-    const filePaths = await listSourceFiles(octokit, repo, ctx.defaultBranch);
-    const rankedPaths = rankPaths(filePaths, `${issue.title}\n${issue.body ?? ""}`, triage.keywords);
-    const files = ai.enabled ? await fetchFiles(octokit, repo, ctx.defaultBranch, rankedPaths) : [];
-    dev = await analyzeForDeveloper(ai, { issue: input, triage, filePaths, files, rankedPaths });
-    candidatePaths = dev.affectedFiles.map((f) => f.path);
-    if (candidatePaths.length === 0) candidatePaths = rankedPaths.slice(0, 5);
+    try {
+      const filePaths = await listSourceFiles(octokit, repo, ctx.defaultBranch);
+      const rankedPaths = rankPaths(filePaths, `${issue.title}\n${issue.body ?? ""}`, triage.keywords);
+      const files = ai.enabled ? await fetchFiles(octokit, repo, ctx.defaultBranch, rankedPaths) : [];
+      dev = await analyzeForDeveloper(ai, { issue: input, triage, filePaths, files, rankedPaths });
+      candidatePaths = dev.affectedFiles.map((f) => f.path);
+      if (candidatePaths.length === 0) candidatePaths = rankedPaths.slice(0, 5);
+    } catch (err) {
+      log.warn({ err, issue: issue.number }, "Developer Mode failed; continuing without it");
+    }
   }
 
   let contributors: ContributorSuggestion[] | null = null;
   if (features.assignment && candidatePaths.length) {
-    contributors = await recommendContributors(octokit, repo, candidatePaths, {
-      exclude: [...config.assignment.exclude],
-      limit: config.assignment.maxSuggestions,
-    });
-    if (!config.assignment.suggestOnly && contributors[0]) {
-      await assignIfAllowed(ctx, issue.number, contributors[0].login);
+    try {
+      contributors = await recommendContributors(octokit, repo, candidatePaths, {
+        exclude: [...config.assignment.exclude],
+        limit: config.assignment.maxSuggestions,
+        onError: (path, err) => log.warn({ err, issue: issue.number, path }, "Could not read a file's commits; skipping them"),
+      });
+      if (!config.assignment.suggestOnly && contributors[0]) {
+        await assignIfAllowed(ctx, issue.number, contributors[0].login);
+      }
+    } catch (err) {
+      log.warn({ err, issue: issue.number }, "Contributor suggestions failed; continuing without them");
     }
   }
 

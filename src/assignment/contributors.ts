@@ -135,19 +135,25 @@ export async function recommendContributors(
   octokit: Octokit,
   repo: RepoRef,
   paths: string[],
-  options: { exclude: string[]; limit: number },
+  options: { exclude: string[]; limit: number; onError?: (path: string, err: unknown) => void },
 ): Promise<ContributorSuggestion[]> {
   const commitsByFile: Record<string, CommitRecord[]> = {};
   await Promise.all(
     paths.slice(0, 6).map(async (path) => {
-      const { data } = await octokit.rest.repos.listCommits({ ...repo, path, per_page: 30 });
-      commitsByFile[path] = data
-        .filter((c) => c.author?.login)
-        .map((c) => ({
-          login: c.author!.login,
-          date: c.commit.author?.date ?? c.commit.committer?.date ?? new Date(0).toISOString(),
-          isBot: c.author!.type === "Bot",
-        }));
+      // Keeps the file in play for CODEOWNERS even if its history can't be read.
+      commitsByFile[path] = [];
+      try {
+        const { data } = await octokit.rest.repos.listCommits({ ...repo, path, per_page: 30 });
+        commitsByFile[path] = data
+          .filter((c) => c.author?.login)
+          .map((c) => ({
+            login: c.author!.login,
+            date: c.commit.author?.date ?? c.commit.committer?.date ?? new Date(0).toISOString(),
+            isBot: c.author!.type === "Bot",
+          }));
+      } catch (err) {
+        options.onError?.(path, err);
+      }
     }),
   );
   const codeowners = await loadCodeowners(octokit, repo);
