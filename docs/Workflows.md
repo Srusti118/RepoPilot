@@ -88,6 +88,6 @@ Code: `src/handlers/verification.ts`, `src/verify/health.ts`
 1. A deployment to one of `verification.environments` succeeds, or a pull request is merged when `verification.trigger` is `merge`.
 2. RepoPilot requests every configured health check once and comments the results on the pull request.
 3. All pass: linked issues get `repopilot:verified` and a comment.
-4. Any fails: it opens a regression issue naming the pull request, and mentions the people in `verification.alert`.
+4. Any fails: it opens a regression issue naming the pull request, and mentions the people in `verification.alert`. If that pull request already has an open regression issue for the same environment, it comments there instead.
 
 Without health checks in the configuration, this stage does nothing.
