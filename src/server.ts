@@ -5,8 +5,10 @@ import type { ZodType } from "zod";
 import { createAiProvider } from "./ai/client.js";
 import { createApp } from "./app.js";
 import { ErrorReportSchema, FeedbackSchema, createFeedbackIssue, recordErrorReport } from "./intake/intake.js";
+import { attachWebhookProxy } from "./webhook-proxy.js";
 
 const MAX_BODY_BYTES = 64 * 1024;
+const WEBHOOKS_PATH = "/api/github/webhooks";
 
 try {
   process.loadEnvFile();
@@ -20,8 +22,9 @@ if (!process.env.APP_ID) {
 }
 
 const probot = createProbot();
+await probot.ready(); // `probot.log` throws until Probot has initialised.
 const ai = createAiProvider(probot.log);
-const webhooks = await createNodeMiddleware(createApp(ai), { probot, webhooksPath: "/api/github/webhooks" });
+const webhooks = await createNodeMiddleware(createApp(ai), { probot, webhooksPath: WEBHOOKS_PATH });
 
 const intakeToken = process.env.REPOPILOT_INTAKE_TOKEN ?? "";
 const intakeRepos = new Set(
@@ -120,6 +123,13 @@ function json(res: ServerResponse, status: number, body: unknown) {
   res.writeHead(status, { "content-type": "application/json" });
   res.end(JSON.stringify(body));
 }
+
+attachWebhookProxy(server, {
+  url: process.env.WEBHOOK_PROXY_URL,
+  production: process.env.NODE_ENV === "production",
+  path: WEBHOOKS_PATH,
+  log: probot.log,
+});
 
 const port = Number(process.env.PORT ?? 3000);
 server.listen(port, () => {

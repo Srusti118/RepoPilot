@@ -106,7 +106,7 @@ Install the App on a repository, then in that repository:
 2. Optionally copy [`templates/repopilot.yml`](templates/repopilot.yml) to `.github/repopilot.yml` and set your health-check URLs.
 3. In branch protection for `main`, require the `RepoPilot Review` and `RepoPilot Adaptive QA` checks **and** at least one maintainer approval. That gives you the "verified merge" gate.
 
-To receive webhooks on your own machine, you also need a forwarder. [docs/Setup.md](docs/Setup.md) covers that, deployment and troubleshooting.
+To receive webhooks on your own machine, set `WEBHOOK_PROXY_URL` to a smee.io channel. [docs/Setup.md](docs/Setup.md) covers that, deployment and troubleshooting.
 
 ### Docker
 
@@ -136,7 +136,7 @@ Issues are public on public repositories. Don't send emails, names or other pers
 | Variable | Purpose |
 |---|---|
 | `APP_ID`, `PRIVATE_KEY` / `PRIVATE_KEY_PATH`, `WEBHOOK_SECRET` | GitHub App credentials (written by `npm run setup`) |
-| `WEBHOOK_PROXY_URL` | smee.io channel for local webhooks. `npm start` and `npm run dev` need a [separate forwarder](docs/Setup.md#receiving-webhooks-on-your-machine) |
+| `WEBHOOK_PROXY_URL` | smee.io channel for [local webhooks](docs/Setup.md#receiving-webhooks-on-your-machine). Ignored when `NODE_ENV` is `production` |
 | `ANTHROPIC_API_KEY` | Enables AI analysis. If it isn't set, RepoPilot falls back to heuristics. |
 | `REPOPILOT_MODEL` | Claude model (default `claude-opus-5-5`) |
 | `REPOPILOT_AI=off` | Force heuristics-only mode |

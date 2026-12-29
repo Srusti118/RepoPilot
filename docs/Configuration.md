@@ -9,7 +9,7 @@ Set these where RepoPilot runs. [`.env.example`](../.env.example) has them all.
 | `APP_ID` | GitHub App ID. Required |
 | `PRIVATE_KEY` or `PRIVATE_KEY_PATH` | The App's private key, or the path to its `.pem` file |
 | `WEBHOOK_SECRET` | Verifies that webhooks come from GitHub |
-| `WEBHOOK_PROXY_URL` | Your smee.io channel. Used by `npm run setup`; for `npm start` and `npm run dev`, run the [forwarder](Setup.md#receiving-webhooks-on-your-machine) |
+| `WEBHOOK_PROXY_URL` | Your smee.io channel, for [local webhooks](Setup.md#receiving-webhooks-on-your-machine). Used by `npm run setup`, `npm start` and `npm run dev`. The server ignores it, with a warning, when `NODE_ENV` is `production` |
 | `ANTHROPIC_API_KEY` | Turns on AI analysis |
 | `REPOPILOT_MODEL` | Claude model. The default is `DEFAULT_MODEL` in `src/ai/client.ts` |
 | `REPOPILOT_AI` | `off` forces heuristics-only mode even with a key |
