@@ -75,7 +75,7 @@ sequenceDiagram
     R->>G: Check: in progress
     R->>W: workflow_dispatch with the PR, commit, mode and suites
     W-->>R: workflow_run.completed
-    R->>G: Complete the check, and tell the author if it failed
+    R->>G: Complete the check and update the QA comment (a failure mentions the author)
   end
 ```
 

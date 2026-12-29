@@ -1,7 +1,7 @@
 import type { RepoPilotConfig } from "../config.js";
 import { upsertComment } from "../github/comments.js";
 import type { Logger, Octokit, RepoRef } from "../github/types.js";
-import { MARKERS, renderQaFailure } from "../render/markdown.js";
+import { MARKERS, renderQaFailure, renderQaSuccess } from "../render/markdown.js";
 import { CHECK_NAMES } from "./pull-requests.js";
 
 export interface QaRun {
@@ -30,7 +30,7 @@ export function parseQaRunTitle(title: string): { prNumber: number; sha: string;
 
 const CONCLUSIONS = new Set(["success", "failure", "cancelled", "timed_out", "neutral", "skipped", "action_required"]);
 
-/** Workflow run finished → close the loop on the PR's QA check, and tell the author if it failed. */
+/** Workflow run finished → close the loop on the PR's QA check, and update the QA comment: a failure mentions the author, a success doesn't. */
 export async function handleQaRunCompleted(
   ctx: { octokit: Octokit; repo: RepoRef; log: Logger; config: RepoPilotConfig },
   run: QaRun,
@@ -71,7 +71,9 @@ export async function handleQaRunCompleted(
     await octokit.rest.checks.create({ ...repo, name: CHECK_NAMES.qa, head_sha: pr.head.sha, status: "completed", conclusion, details_url: run.htmlUrl, output });
   }
 
-  if (conclusion === "failure" || conclusion === "timed_out") {
+  if (conclusion === "success") {
+    await upsertComment(octokit, repo, pr.number, MARKERS.qa, renderQaSuccess(run.htmlUrl, parsed.suites));
+  } else if (conclusion === "failure" || conclusion === "timed_out") {
     await upsertComment(
       octokit,
       repo,
