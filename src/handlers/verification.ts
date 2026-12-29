@@ -2,7 +2,7 @@ import type { RepoPilotConfig } from "../config.js";
 import { ensureLabels, labelSpec, upsertComment } from "../github/comments.js";
 import type { Logger, Octokit, RepoRef } from "../github/types.js";
 import { linkedIssueNumbers } from "../pr/review.js";
-import { MARKERS, renderRegressionIssue, renderVerification } from "../render/markdown.js";
+import { MARKERS, regressionMarker, renderRegressionIssue, renderRegressionUpdate, renderVerification } from "../render/markdown.js";
 import { runHealthChecks } from "../verify/health.js";
 
 export interface VerifyContext {
@@ -59,6 +59,13 @@ export async function verifyDeployment(ctx: VerifyContext, prs: MergedPr[], targ
   }
 
   const primary = prs[0]!;
+  const open = await findOpenRegression(octokit, repo, regressionMarker(primary.number, target));
+  if (open) {
+    await octokit.rest.issues.createComment({ ...repo, issue_number: open, body: renderRegressionUpdate(results, target, primary.mergeSha) });
+    log.warn({ target, issue: open }, "Post-merge regression still failing");
+    return "regression";
+  }
+
   const { title, body } = renderRegressionIssue({
     prNumber: primary.number,
     prTitle: primary.title,
@@ -79,6 +86,17 @@ export async function verifyDeployment(ctx: VerifyContext, prs: MergedPr[], targ
   });
   log.warn({ target, issue: issue.number }, "Post-merge regression detected");
   return "regression";
+}
+
+/** Listed by label because GitHub's search index lags behind new issues. */
+async function findOpenRegression(octokit: Octokit, repo: RepoRef, marker: string): Promise<number | undefined> {
+  const issues = await octokit.paginate(octokit.rest.issues.listForRepo, {
+    ...repo,
+    state: "open",
+    labels: "repopilot:regression",
+    per_page: 100,
+  });
+  return issues.find((i) => i.user?.type === "Bot" && i.body?.includes(marker))?.number;
 }
 
 /** PRs merged into the commit a deployment shipped. */

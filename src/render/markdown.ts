@@ -15,6 +15,11 @@ export const MARKERS = {
   verification: "<!-- repopilot:verification -->",
 } as const;
 
+/** Identifies the regression issue of one pull request on one environment. Encoded, so a name can't end the HTML comment. */
+export function regressionMarker(prNumber: number, target: string): string {
+  return `<!-- repopilot:regression pr=${prNumber} target=${encodeURIComponent(target)} -->`;
+}
+
 const SEVERITY_ICON: Record<string, string> = { critical: "🔴", high: "🟠", medium: "🟡", low: "🔵" };
 const FOOTER = "<sub>🤖 RepoPilot · reply `/repopilot help` for commands</sub>";
 
@@ -191,6 +196,7 @@ export function renderRegressionIssue(input: {
   return {
     title: `Regression after #${input.prNumber}: ${failing.map((r) => r.name).join(", ")} failing on ${input.target}`,
     body: [
+      regressionMarker(input.prNumber, input.target),
       `## 🚨 Post-merge regression detected`,
       `Health checks failed on **${input.target}** after #${input.prNumber} (_${input.prTitle}_) was merged at \`${input.sha.slice(0, 7)}\`.`,
       healthTable(input.results),
@@ -205,6 +211,11 @@ export function renderRegressionIssue(input: {
       .filter(Boolean)
       .join("\n\n"),
   };
+}
+
+/** Follow-up on an open regression issue. Leaves out the alert mentions: those people were notified when it was opened. */
+export function renderRegressionUpdate(results: HealthResult[], target: string, sha: string): string {
+  return [`## 🚨 Still failing on \`${target}\``, `Checked again at \`${sha.slice(0, 7)}\`.`, healthTable(results), FOOTER].join("\n\n");
 }
 
 function healthTable(results: HealthResult[]): string {
