@@ -28,6 +28,19 @@ describe("heuristic triage", () => {
     expect(heuristicTriage({ title: "Login is broken", body: "It fails." }).missingInformation).toEqual(["Steps to reproduce"]);
   });
 
+  it("doesn't mistake other lists for reproduction steps", () => {
+    const t = heuristicTriage({ title: "App crashes", body: "It crashed.\n\n### Environment\n- macOS 15\n- Node 22\n\n### Logs\n1. boot\n2. panic" });
+    expect(t.reproductionSteps).toEqual([]);
+    expect(t.missingInformation).toEqual(["Steps to reproduce"]);
+    expect(heuristicTriage({ title: "App crashes", body: "It crashed.\n- macOS 15" }).reproductionSteps).toEqual([]);
+  });
+
+  it("reads a numbered list without headings, and bullets under a steps heading", () => {
+    const steps = ["Open the app", "Click Save"];
+    expect(heuristicTriage({ title: "App crashes", body: "It crashed.\n\n1. Open the app\n2) Click Save" }).reproductionSteps).toEqual(steps);
+    expect(heuristicTriage({ title: "App crashes", body: "### Steps to reproduce\n- Open the app\n* Click Save" }).reproductionSteps).toEqual(steps);
+  });
+
   it("uses the heuristic path when AI is disabled", async () => {
     expect((await triageIssue(disabledAi, BUG)).source).toBe("heuristic");
   });
