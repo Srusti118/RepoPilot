@@ -97,11 +97,19 @@ export function heuristicTriage(issue: IssueInput): IssueTriage {
   };
 }
 
+const isHeading = (line: string) => /^\s*(#{1,6}\s+|\*\*.+\*\*\s*:?\s*$)/.test(line);
+
+/**
+ * List items under a "Steps to reproduce" heading. Without one, only a numbered list
+ * before the first heading counts: bullets are usually an environment or a wish list.
+ */
 function extractSteps(body: string): string[] {
-  const section = extractSection(body, /steps|reproduc/i) || body;
-  return section
-    .split(/\r?\n/)
-    .map((line) => line.match(/^\s*(?:\d+[.)]|[-*])\s+(.+)$/)?.[1]?.trim())
+  const section = extractSection(body, /steps|reproduc/i);
+  const lines = (section || body).split(/\r?\n/);
+  const firstHeading = section ? -1 : lines.findIndex(isHeading);
+  const item = section ? /^\s*(?:\d+[.)]|[-*])\s+(.+)$/ : /^\s*\d+[.)]\s+(.+)$/;
+  return (firstHeading === -1 ? lines : lines.slice(0, firstHeading))
+    .map((line) => line.match(item)?.[1]?.trim())
     .filter((line): line is string => Boolean(line))
     .slice(0, 15);
 }
@@ -109,7 +117,6 @@ function extractSteps(body: string): string[] {
 /** Text under the first markdown heading (or bold line) matching `heading`, up to the next heading. */
 function extractSection(body: string, heading: RegExp): string {
   const lines = body.split(/\r?\n/);
-  const isHeading = (line: string) => /^\s*(#{1,6}\s+|\*\*.+\*\*\s*:?\s*$)/.test(line);
   const start = lines.findIndex((line) => isHeading(line) && heading.test(line));
   if (start === -1) return "";
   const rest = lines.slice(start + 1);
