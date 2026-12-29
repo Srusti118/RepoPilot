@@ -51,7 +51,8 @@ export class ClaudeProvider implements AiProvider {
 
   async structured<S extends z.ZodType>(request: StructuredRequest<S>): Promise<z.infer<S> | null> {
     try {
-      const response = await this.client.beta.messages.parse({
+      // Streamed because the SDK refuses large max_tokens (the PR review asks for 32k) on plain requests.
+      const stream = this.client.beta.messages.stream({
         model: this.model,
         max_tokens: request.maxTokens ?? 16000,
         // On a safety-classifier decline the API retries on a fallback model inside the same call.
@@ -64,6 +65,7 @@ export class ClaudeProvider implements AiProvider {
         system: request.system,
         messages: [{ role: "user", content: request.prompt }],
       });
+      const response = await stream.finalMessage();
 
       if (response.stop_reason === "refusal") {
         this.log.warn({ stop_details: response.stop_details }, "Claude declined the request");
