@@ -30,4 +30,9 @@ describe("parseCommand", () => {
     expect(parseCommand("/RepoPilot QA full")).toEqual({ name: "qa", mode: "full" });
     expect(parseCommand("  /repopilot analyze")).toEqual({ name: "analyze" });
   });
+
+  it("accepts commands with tabs and trailing whitespace", () => {
+    expect(parseCommand("/repopilot\tqa")).toEqual({ name: "qa" });
+    expect(parseCommand("/repopilot help   ")).toEqual({ name: "help" });
+  });
 });
