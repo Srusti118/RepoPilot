@@ -34,16 +34,15 @@ export function rankPaths(paths: string[], text: string, keywords: string[], lim
 
   const scored = paths.map((path) => {
     const lower = path.toLowerCase();
-    const segments = lower.split("/");
-    const file = segments.at(-1)!;
+    const segments = path.split("/");
+    const file = segments.at(-1)!.toLowerCase();
     const stem = file.replace(/\.[^.]+$/, "");
-    const stemParts = stem.split(/[._-]/);
     let score = 0;
     if (lowerText.includes(lower)) score += 50;
     else if (lowerText.includes(file)) score += 25;
     if (keywordSet.has(stem) || keywordSet.has(file)) score += 15;
-    for (const part of stemParts) if (part.length > 2 && words.has(part)) score += 6;
-    for (const dir of segments.slice(0, -1)) if (words.has(dir)) score += 2;
+    for (const part of nameParts(segments.at(-1)!.replace(/\.[^.]+$/, ""))) if (part.length > 2 && words.has(part)) score += 6;
+    for (const dir of segments.slice(0, -1)) if (words.has(dir.toLowerCase()) || nameParts(dir).some((p) => p.length > 2 && words.has(p))) score += 2;
     if (/(^|\/)(test|tests|__tests__|spec)\/|\.(test|spec)\./.test(lower)) score -= 3;
     return { path, score };
   });
@@ -53,6 +52,16 @@ export function rankPaths(paths: string[], text: string, keywords: string[], lim
     .sort((a, b) => b.score - a.score || a.path.length - b.path.length)
     .slice(0, limit)
     .map((s) => s.path);
+}
+
+/**
+ * Distinct lowercase words in a file or directory name, plus each unsplit part, because an issue may use either:
+ * `CartSummary` → cartsummary, cart, summary; `parseHTTPResponse` → parsehttpresponse, parse, http, response.
+ */
+function nameParts(name: string): string[] {
+  const parts = name.split(/[._-]/);
+  const words = parts.flatMap((part) => part.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/([A-Z])([A-Z][a-z])/g, "$1 $2").split(" "));
+  return [...new Set([...parts, ...words].map((part) => part.toLowerCase()))];
 }
 
 /** Fetch file contents, stopping once `budgetChars` is reached. */
