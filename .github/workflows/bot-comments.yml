@@ -21,6 +21,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/github-script@v7
+      - uses: actions/github-script@v9
         with:
           script: await require("./.github/bot/commands.cjs")({ github, context, core });
