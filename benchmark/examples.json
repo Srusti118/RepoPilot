@@ -1,0 +1,714 @@
+[
+  {
+    "id": "ts-1",
+    "title": "crash on login (ts)",
+    "body": "App panics with 500 error when login token expires",
+    "expectedType": "bug",
+    "expectedSeverity": "critical",
+    "paths": [
+      "src/auth/login.ts",
+      "src/api/users.ts",
+      "src/db/pool.ts",
+      "src/ui/button.tsx",
+      "src/utils/format.ts"
+    ],
+    "expectedFiles": [
+      "src/auth/login.ts"
+    ]
+  },
+  {
+    "id": "ts-2",
+    "title": "API returns 404 for valid user (ts)",
+    "body": "GET /api/users fails with 404 on valid IDs",
+    "expectedType": "bug",
+    "expectedSeverity": "high",
+    "paths": [
+      "src/auth/login.ts",
+      "src/api/users.ts",
+      "src/db/pool.ts",
+      "src/ui/button.tsx",
+      "src/utils/format.ts"
+    ],
+    "expectedFiles": [
+      "src/api/users.ts"
+    ]
+  },
+  {
+    "id": "ts-3",
+    "title": "Database pool leaks connections (ts)",
+    "body": "Pool connections stay open after query timeout",
+    "expectedType": "bug",
+    "expectedSeverity": "medium",
+    "paths": [
+      "src/auth/login.ts",
+      "src/api/users.ts",
+      "src/db/pool.ts",
+      "src/ui/button.tsx",
+      "src/utils/format.ts"
+    ],
+    "expectedFiles": [
+      "src/db/pool.ts"
+    ]
+  },
+  {
+    "id": "ts-4",
+    "title": "Button alignment off on mobile (ts)",
+    "body": "Primary button shifts 2px right on small screens",
+    "expectedType": "bug",
+    "expectedSeverity": "low",
+    "paths": [
+      "src/auth/login.ts",
+      "src/api/users.ts",
+      "src/db/pool.ts",
+      "src/ui/button.tsx",
+      "src/utils/format.ts"
+    ],
+    "expectedFiles": [
+      "src/ui/button.tsx"
+    ]
+  },
+  {
+    "id": "ts-5",
+    "title": "Support dark mode in button (ts)",
+    "body": "Add dark theme variant to button component",
+    "expectedType": "feature",
+    "expectedSeverity": "medium",
+    "paths": [
+      "src/auth/login.ts",
+      "src/api/users.ts",
+      "src/db/pool.ts",
+      "src/ui/button.tsx",
+      "src/utils/format.ts"
+    ],
+    "expectedFiles": [
+      "src/ui/button.tsx"
+    ]
+  },
+  {
+    "id": "ts-6",
+    "title": "Add rate limiting to API routes (ts)",
+    "body": "Need per-IP rate limit middleware on routes",
+    "expectedType": "feature",
+    "expectedSeverity": "high",
+    "paths": [
+      "src/auth/login.ts",
+      "src/api/users.ts",
+      "src/db/pool.ts",
+      "src/ui/button.tsx",
+      "src/utils/format.ts"
+    ],
+    "expectedFiles": [
+      "src/api/users.ts"
+    ]
+  },
+  {
+    "id": "ts-7",
+    "title": "Document config environment variables (ts)",
+    "body": "README is missing env var examples for config",
+    "expectedType": "docs",
+    "expectedSeverity": "low",
+    "paths": [
+      "src/auth/login.ts",
+      "src/api/users.ts",
+      "src/db/pool.ts",
+      "src/ui/button.tsx",
+      "src/utils/format.ts"
+    ],
+    "expectedFiles": [
+      "src/utils/format.ts"
+    ]
+  },
+  {
+    "id": "ts-8",
+    "title": "How to run worker tasks locally? (ts)",
+    "body": "Not sure what command starts the background worker",
+    "expectedType": "question",
+    "expectedSeverity": "low",
+    "paths": [
+      "src/auth/login.ts",
+      "src/api/users.ts",
+      "src/db/pool.ts",
+      "src/ui/button.tsx",
+      "src/utils/format.ts"
+    ],
+    "expectedFiles": [
+      "src/ui/button.tsx"
+    ]
+  },
+  {
+    "id": "ts-9",
+    "title": "Clean up unused format helpers (ts)",
+    "body": "Remove dead code in format utilities",
+    "expectedType": "chore",
+    "expectedSeverity": "low",
+    "paths": [
+      "src/auth/login.ts",
+      "src/api/users.ts",
+      "src/db/pool.ts",
+      "src/ui/button.tsx",
+      "src/utils/format.ts"
+    ],
+    "expectedFiles": [
+      "src/utils/format.ts"
+    ]
+  },
+  {
+    "id": "ts-10",
+    "title": "Parser fails on empty input (ts)",
+    "body": "Vague crash when input is empty or whitespace",
+    "expectedType": "bug",
+    "expectedSeverity": "medium",
+    "paths": [
+      "src/auth/login.ts",
+      "src/api/users.ts",
+      "src/db/pool.ts",
+      "src/ui/button.tsx",
+      "src/utils/format.ts"
+    ],
+    "expectedFiles": [
+      "src/db/pool.ts"
+    ]
+  },
+  {
+    "id": "py-11",
+    "title": "crash on login (py)",
+    "body": "App panics with 500 error when login token expires",
+    "expectedType": "bug",
+    "expectedSeverity": "critical",
+    "paths": [
+      "app/auth/session.py",
+      "app/api/routes.py",
+      "app/db/models.py",
+      "app/worker/tasks.py",
+      "app/utils/parse.py"
+    ],
+    "expectedFiles": [
+      "app/auth/session.py"
+    ]
+  },
+  {
+    "id": "py-12",
+    "title": "API returns 404 for valid user (py)",
+    "body": "GET /api/users fails with 404 on valid IDs",
+    "expectedType": "bug",
+    "expectedSeverity": "high",
+    "paths": [
+      "app/auth/session.py",
+      "app/api/routes.py",
+      "app/db/models.py",
+      "app/worker/tasks.py",
+      "app/utils/parse.py"
+    ],
+    "expectedFiles": [
+      "app/api/routes.py"
+    ]
+  },
+  {
+    "id": "py-13",
+    "title": "Database pool leaks connections (py)",
+    "body": "Pool connections stay open after query timeout",
+    "expectedType": "bug",
+    "expectedSeverity": "medium",
+    "paths": [
+      "app/auth/session.py",
+      "app/api/routes.py",
+      "app/db/models.py",
+      "app/worker/tasks.py",
+      "app/utils/parse.py"
+    ],
+    "expectedFiles": [
+      "app/db/models.py"
+    ]
+  },
+  {
+    "id": "py-14",
+    "title": "Button alignment off on mobile (py)",
+    "body": "Primary button shifts 2px right on small screens",
+    "expectedType": "bug",
+    "expectedSeverity": "low",
+    "paths": [
+      "app/auth/session.py",
+      "app/api/routes.py",
+      "app/db/models.py",
+      "app/worker/tasks.py",
+      "app/utils/parse.py"
+    ],
+    "expectedFiles": [
+      "app/worker/tasks.py"
+    ]
+  },
+  {
+    "id": "py-15",
+    "title": "Support dark mode in button (py)",
+    "body": "Add dark theme variant to button component",
+    "expectedType": "feature",
+    "expectedSeverity": "medium",
+    "paths": [
+      "app/auth/session.py",
+      "app/api/routes.py",
+      "app/db/models.py",
+      "app/worker/tasks.py",
+      "app/utils/parse.py"
+    ],
+    "expectedFiles": [
+      "app/worker/tasks.py"
+    ]
+  },
+  {
+    "id": "py-16",
+    "title": "Add rate limiting to API routes (py)",
+    "body": "Need per-IP rate limit middleware on routes",
+    "expectedType": "feature",
+    "expectedSeverity": "high",
+    "paths": [
+      "app/auth/session.py",
+      "app/api/routes.py",
+      "app/db/models.py",
+      "app/worker/tasks.py",
+      "app/utils/parse.py"
+    ],
+    "expectedFiles": [
+      "app/api/routes.py"
+    ]
+  },
+  {
+    "id": "py-17",
+    "title": "Document config environment variables (py)",
+    "body": "README is missing env var examples for config",
+    "expectedType": "docs",
+    "expectedSeverity": "low",
+    "paths": [
+      "app/auth/session.py",
+      "app/api/routes.py",
+      "app/db/models.py",
+      "app/worker/tasks.py",
+      "app/utils/parse.py"
+    ],
+    "expectedFiles": [
+      "app/utils/parse.py"
+    ]
+  },
+  {
+    "id": "py-18",
+    "title": "How to run worker tasks locally? (py)",
+    "body": "Not sure what command starts the background worker",
+    "expectedType": "question",
+    "expectedSeverity": "low",
+    "paths": [
+      "app/auth/session.py",
+      "app/api/routes.py",
+      "app/db/models.py",
+      "app/worker/tasks.py",
+      "app/utils/parse.py"
+    ],
+    "expectedFiles": [
+      "app/worker/tasks.py"
+    ]
+  },
+  {
+    "id": "py-19",
+    "title": "Clean up unused format helpers (py)",
+    "body": "Remove dead code in format utilities",
+    "expectedType": "chore",
+    "expectedSeverity": "low",
+    "paths": [
+      "app/auth/session.py",
+      "app/api/routes.py",
+      "app/db/models.py",
+      "app/worker/tasks.py",
+      "app/utils/parse.py"
+    ],
+    "expectedFiles": [
+      "app/utils/parse.py"
+    ]
+  },
+  {
+    "id": "py-20",
+    "title": "Parser fails on empty input (py)",
+    "body": "Vague crash when input is empty or whitespace",
+    "expectedType": "bug",
+    "expectedSeverity": "medium",
+    "paths": [
+      "app/auth/session.py",
+      "app/api/routes.py",
+      "app/db/models.py",
+      "app/worker/tasks.py",
+      "app/utils/parse.py"
+    ],
+    "expectedFiles": [
+      "app/db/models.py"
+    ]
+  },
+  {
+    "id": "go-21",
+    "title": "crash on login (go)",
+    "body": "App panics with 500 error when login token expires",
+    "expectedType": "bug",
+    "expectedSeverity": "critical",
+    "paths": [
+      "internal/auth/jwt.go",
+      "internal/http/server.go",
+      "internal/store/sqlite.go",
+      "cmd/cli/main.go",
+      "pkg/log/logger.go"
+    ],
+    "expectedFiles": [
+      "internal/auth/jwt.go"
+    ]
+  },
+  {
+    "id": "go-22",
+    "title": "API returns 404 for valid user (go)",
+    "body": "GET /api/users fails with 404 on valid IDs",
+    "expectedType": "bug",
+    "expectedSeverity": "high",
+    "paths": [
+      "internal/auth/jwt.go",
+      "internal/http/server.go",
+      "internal/store/sqlite.go",
+      "cmd/cli/main.go",
+      "pkg/log/logger.go"
+    ],
+    "expectedFiles": [
+      "internal/http/server.go"
+    ]
+  },
+  {
+    "id": "go-23",
+    "title": "Database pool leaks connections (go)",
+    "body": "Pool connections stay open after query timeout",
+    "expectedType": "bug",
+    "expectedSeverity": "medium",
+    "paths": [
+      "internal/auth/jwt.go",
+      "internal/http/server.go",
+      "internal/store/sqlite.go",
+      "cmd/cli/main.go",
+      "pkg/log/logger.go"
+    ],
+    "expectedFiles": [
+      "internal/store/sqlite.go"
+    ]
+  },
+  {
+    "id": "go-24",
+    "title": "Button alignment off on mobile (go)",
+    "body": "Primary button shifts 2px right on small screens",
+    "expectedType": "bug",
+    "expectedSeverity": "low",
+    "paths": [
+      "internal/auth/jwt.go",
+      "internal/http/server.go",
+      "internal/store/sqlite.go",
+      "cmd/cli/main.go",
+      "pkg/log/logger.go"
+    ],
+    "expectedFiles": [
+      "cmd/cli/main.go"
+    ]
+  },
+  {
+    "id": "go-25",
+    "title": "Support dark mode in button (go)",
+    "body": "Add dark theme variant to button component",
+    "expectedType": "feature",
+    "expectedSeverity": "medium",
+    "paths": [
+      "internal/auth/jwt.go",
+      "internal/http/server.go",
+      "internal/store/sqlite.go",
+      "cmd/cli/main.go",
+      "pkg/log/logger.go"
+    ],
+    "expectedFiles": [
+      "cmd/cli/main.go"
+    ]
+  },
+  {
+    "id": "go-26",
+    "title": "Add rate limiting to API routes (go)",
+    "body": "Need per-IP rate limit middleware on routes",
+    "expectedType": "feature",
+    "expectedSeverity": "high",
+    "paths": [
+      "internal/auth/jwt.go",
+      "internal/http/server.go",
+      "internal/store/sqlite.go",
+      "cmd/cli/main.go",
+      "pkg/log/logger.go"
+    ],
+    "expectedFiles": [
+      "internal/http/server.go"
+    ]
+  },
+  {
+    "id": "go-27",
+    "title": "Document config environment variables (go)",
+    "body": "README is missing env var examples for config",
+    "expectedType": "docs",
+    "expectedSeverity": "low",
+    "paths": [
+      "internal/auth/jwt.go",
+      "internal/http/server.go",
+      "internal/store/sqlite.go",
+      "cmd/cli/main.go",
+      "pkg/log/logger.go"
+    ],
+    "expectedFiles": [
+      "pkg/log/logger.go"
+    ]
+  },
+  {
+    "id": "go-28",
+    "title": "How to run worker tasks locally? (go)",
+    "body": "Not sure what command starts the background worker",
+    "expectedType": "question",
+    "expectedSeverity": "low",
+    "paths": [
+      "internal/auth/jwt.go",
+      "internal/http/server.go",
+      "internal/store/sqlite.go",
+      "cmd/cli/main.go",
+      "pkg/log/logger.go"
+    ],
+    "expectedFiles": [
+      "cmd/cli/main.go"
+    ]
+  },
+  {
+    "id": "go-29",
+    "title": "Clean up unused format helpers (go)",
+    "body": "Remove dead code in format utilities",
+    "expectedType": "chore",
+    "expectedSeverity": "low",
+    "paths": [
+      "internal/auth/jwt.go",
+      "internal/http/server.go",
+      "internal/store/sqlite.go",
+      "cmd/cli/main.go",
+      "pkg/log/logger.go"
+    ],
+    "expectedFiles": [
+      "pkg/log/logger.go"
+    ]
+  },
+  {
+    "id": "go-30",
+    "title": "Parser fails on empty input (go)",
+    "body": "Vague crash when input is empty or whitespace",
+    "expectedType": "bug",
+    "expectedSeverity": "medium",
+    "paths": [
+      "internal/auth/jwt.go",
+      "internal/http/server.go",
+      "internal/store/sqlite.go",
+      "cmd/cli/main.go",
+      "pkg/log/logger.go"
+    ],
+    "expectedFiles": [
+      "internal/store/sqlite.go"
+    ]
+  },
+  {
+    "id": "rs-31",
+    "title": "crash on login (rs)",
+    "body": "App panics with 500 error when login token expires",
+    "expectedType": "bug",
+    "expectedSeverity": "critical",
+    "paths": [
+      "src/net/proxy.rs",
+      "src/cache/lru.rs",
+      "src/parser/lexer.rs",
+      "src/cli/args.rs",
+      "src/config/load.rs"
+    ],
+    "expectedFiles": [
+      "src/net/proxy.rs"
+    ]
+  },
+  {
+    "id": "rs-32",
+    "title": "API returns 404 for valid user (rs)",
+    "body": "GET /api/users fails with 404 on valid IDs",
+    "expectedType": "bug",
+    "expectedSeverity": "high",
+    "paths": [
+      "src/net/proxy.rs",
+      "src/cache/lru.rs",
+      "src/parser/lexer.rs",
+      "src/cli/args.rs",
+      "src/config/load.rs"
+    ],
+    "expectedFiles": [
+      "src/cache/lru.rs"
+    ]
+  },
+  {
+    "id": "rs-33",
+    "title": "Database pool leaks connections (rs)",
+    "body": "Pool connections stay open after query timeout",
+    "expectedType": "bug",
+    "expectedSeverity": "medium",
+    "paths": [
+      "src/net/proxy.rs",
+      "src/cache/lru.rs",
+      "src/parser/lexer.rs",
+      "src/cli/args.rs",
+      "src/config/load.rs"
+    ],
+    "expectedFiles": [
+      "src/parser/lexer.rs"
+    ]
+  },
+  {
+    "id": "rs-34",
+    "title": "Button alignment off on mobile (rs)",
+    "body": "Primary button shifts 2px right on small screens",
+    "expectedType": "bug",
+    "expectedSeverity": "low",
+    "paths": [
+      "src/net/proxy.rs",
+      "src/cache/lru.rs",
+      "src/parser/lexer.rs",
+      "src/cli/args.rs",
+      "src/config/load.rs"
+    ],
+    "expectedFiles": [
+      "src/cli/args.rs"
+    ]
+  },
+  {
+    "id": "rs-35",
+    "title": "Support dark mode in button (rs)",
+    "body": "Add dark theme variant to button component",
+    "expectedType": "feature",
+    "expectedSeverity": "medium",
+    "paths": [
+      "src/net/proxy.rs",
+      "src/cache/lru.rs",
+      "src/parser/lexer.rs",
+      "src/cli/args.rs",
+      "src/config/load.rs"
+    ],
+    "expectedFiles": [
+      "src/cli/args.rs"
+    ]
+  },
+  {
+    "id": "rs-36",
+    "title": "Add rate limiting to API routes (rs)",
+    "body": "Need per-IP rate limit middleware on routes",
+    "expectedType": "feature",
+    "expectedSeverity": "high",
+    "paths": [
+      "src/net/proxy.rs",
+      "src/cache/lru.rs",
+      "src/parser/lexer.rs",
+      "src/cli/args.rs",
+      "src/config/load.rs"
+    ],
+    "expectedFiles": [
+      "src/cache/lru.rs"
+    ]
+  },
+  {
+    "id": "rs-37",
+    "title": "Document config environment variables (rs)",
+    "body": "README is missing env var examples for config",
+    "expectedType": "docs",
+    "expectedSeverity": "low",
+    "paths": [
+      "src/net/proxy.rs",
+      "src/cache/lru.rs",
+      "src/parser/lexer.rs",
+      "src/cli/args.rs",
+      "src/config/load.rs"
+    ],
+    "expectedFiles": [
+      "src/config/load.rs"
+    ]
+  },
+  {
+    "id": "rs-38",
+    "title": "How to run worker tasks locally? (rs)",
+    "body": "Not sure what command starts the background worker",
+    "expectedType": "question",
+    "expectedSeverity": "low",
+    "paths": [
+      "src/net/proxy.rs",
+      "src/cache/lru.rs",
+      "src/parser/lexer.rs",
+      "src/cli/args.rs",
+      "src/config/load.rs"
+    ],
+    "expectedFiles": [
+      "src/cli/args.rs"
+    ]
+  },
+  {
+    "id": "rs-39",
+    "title": "Clean up unused format helpers (rs)",
+    "body": "Remove dead code in format utilities",
+    "expectedType": "chore",
+    "expectedSeverity": "low",
+    "paths": [
+      "src/net/proxy.rs",
+      "src/cache/lru.rs",
+      "src/parser/lexer.rs",
+      "src/cli/args.rs",
+      "src/config/load.rs"
+    ],
+    "expectedFiles": [
+      "src/config/load.rs"
+    ]
+  },
+  {
+    "id": "rs-40",
+    "title": "Parser fails on empty input (rs)",
+    "body": "Vague crash when input is empty or whitespace",
+    "expectedType": "bug",
+    "expectedSeverity": "medium",
+    "paths": [
+      "src/net/proxy.rs",
+      "src/cache/lru.rs",
+      "src/parser/lexer.rs",
+      "src/cli/args.rs",
+      "src/config/load.rs"
+    ],
+    "expectedFiles": [
+      "src/parser/lexer.rs"
+    ]
+  },
+  {
+    "id": "vague-1",
+    "title": "It breaks sometimes",
+    "body": "Everything stops working after a while, maybe cache?",
+    "expectedType": "bug",
+    "expectedSeverity": "medium",
+    "paths": [
+      "src/net/proxy.rs",
+      "src/cache/lru.rs",
+      "src/parser/lexer.rs",
+      "src/cli/args.rs",
+      "src/config/load.rs"
+    ],
+    "expectedFiles": [
+      "src/cache/lru.rs"
+    ]
+  },
+  {
+    "id": "vague-2",
+    "title": "Need better docs",
+    "body": "Setup guide is confusing for new contributors",
+    "expectedType": "docs",
+    "expectedSeverity": "low",
+    "paths": [
+      "README.md",
+      "docs/setup.md",
+      "src/index.ts"
+    ],
+    "expectedFiles": [
+      "docs/setup.md"
+    ]
+  }
+]

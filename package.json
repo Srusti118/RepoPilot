@@ -34,6 +34,7 @@
     "test": "vitest run --dir test",
     "test:watch": "vitest --dir test",
     "test:bot": "node --test .github/bot/test/*.test.cjs",
+    "benchmark": "tsx benchmark/run.ts",
     "check": "npm run typecheck && npm test && npm run test:bot && npm run build"
   },
   "dependencies": {
