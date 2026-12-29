@@ -17,4 +17,17 @@ describe("parseCommand", () => {
     expect(parseCommand("looks good to me")).toBeNull();
     expect(parseCommand("I ran /repopilot qa yesterday")).toBeNull();
   });
+
+  it("does not mistake filenames for commands", () => {
+    expect(parseCommand("/repopilot.yml")).toBeNull();
+    expect(parseCommand("/repopilot-qa.yml")).toBeNull();
+    expect(parseCommand("Please check /repopilot.yml")).toBeNull();
+  });
+
+  it("accepts commands followed by whitespace or end of line", () => {
+    expect(parseCommand("/repopilot")).toEqual({ name: "help" });
+    expect(parseCommand("/repopilot help")).toEqual({ name: "help" });
+    expect(parseCommand("/RepoPilot QA full")).toEqual({ name: "qa", mode: "full" });
+    expect(parseCommand("  /repopilot analyze")).toEqual({ name: "analyze" });
+  });
 });
