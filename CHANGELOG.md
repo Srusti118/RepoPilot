@@ -16,6 +16,8 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 - CI and `.nvmrc` use the same Node.js version (24).
 
 ### Fixed
+- `npm start` and `npm run dev` no longer crash at startup with "Probot logger is not initialized".
+- `npm start` and `npm run dev` now forward webhooks from `WEBHOOK_PROXY_URL` outside production, without a separate forwarder.
 - AI pull request reviews now run. The request was too large for a non-streaming call, so every review fell back to static checks.
 - README: intake issues aren't triaged automatically yet, `npm start` doesn't use `WEBHOOK_PROXY_URL`, and the tests need Node.js 22.12 or later.
 
