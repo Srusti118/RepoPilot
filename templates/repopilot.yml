@@ -1,0 +1,50 @@
+# RepoPilot configuration — copy to .github/repopilot.yml in your repository.
+# Every key is optional; the values shown are the defaults unless marked "example".
+
+features:
+  triage: true
+  developerMode: true
+  assignment: true
+  prReview: true
+  adaptiveQa: true
+  postMergeVerification: true
+
+triage:
+  onlyWithLabels: []        # e.g. [bug] to triage only labelled issues
+  applyLabels: true         # type:* and severity:* labels
+
+assignment:
+  suggestOnly: true         # false = also assign the top suggestion automatically
+  maxSuggestions: 3
+  exclude: []               # logins never to suggest
+
+review:
+  ignore: ["**/*.lock", "**/package-lock.json", "**/pnpm-lock.yaml", "**/dist/**", "**/*.min.*"]
+  maxComments: 15
+  blockingSeverity: critical   # critical | high | medium | low | never
+
+qa:
+  mode: auto                # auto | targeted | full
+  workflow: repopilot-qa.yml
+  autoRunForForks: false    # fork PRs wait for a maintainer's `/repopilot qa`
+  fullQaFileThreshold: 40
+  fullQaCategories: [dependencies, database, infrastructure, config]
+  fullSuites: [unit, integration, api, e2e, regression]
+  categories:               # example: add your own category
+    payments: ["src/payments/**", "src/billing/**"]
+  suites:                   # example: which suites each category triggers in targeted mode
+    payments: [unit, integration, api, regression]
+    ui: [unit, e2e]
+
+verification:
+  trigger: deployment       # deployment (wait for deployment_status) | merge
+  environments: [staging, production]
+  alert: []                 # example: ["@acme/oncall", "@alice"]
+  healthChecks:             # example
+    - name: Homepage
+      url: https://staging.example.com/
+      expectStatus: 200
+    - name: API health
+      url: https://staging.example.com/api/health
+      expectBodyContains: '"status":"ok"'
+      timeoutMs: 5000

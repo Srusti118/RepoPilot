@@ -1,0 +1,50 @@
+{
+  "name": "repopilot",
+  "version": "0.1.0",
+  "description": "AI-powered repository automation & quality assurance platform — from bug report to verified fix.",
+  "author": "Srusti118 (https://github.com/Srusti118)",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Srusti118/RepoPilot.git"
+  },
+  "homepage": "https://github.com/Srusti118/RepoPilot#readme",
+  "bugs": {
+    "url": "https://github.com/Srusti118/RepoPilot/issues"
+  },
+  "keywords": [
+    "github-app",
+    "probot",
+    "qa",
+    "code-review",
+    "issue-triage",
+    "claude"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "setup": "npm run build && probot run ./dist/probot-entry.js",
+    "dev": "tsx watch src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "picomatch": "^4.0.7",
+    "probot": "^14.3.7",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/picomatch": "^4.0.3",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

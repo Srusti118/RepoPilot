@@ -1,0 +1,82 @@
+# RepoPilot Adaptive QA workflow — copy to .github/workflows/repopilot-qa.yml
+# in the repository RepoPilot is installed on.
+#
+# RepoPilot dispatches this workflow for each PR with the suites it selected.
+# Keep the `run-name` format: RepoPilot reads it back to match the finished run
+# to its pull request.
+#
+# Each suite runs `npm run test:<suite>` if that script exists. Adapt the
+# "Run suite" step to your stack (pytest -m <suite>, go test -tags <suite>, ...).
+
+name: RepoPilot QA
+run-name: "RepoPilot QA #${{ inputs.pr_number }} @${{ inputs.head_sha }} (${{ inputs.mode }}: ${{ inputs.suites }})"
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number
+        required: true
+      head_sha:
+        description: Commit to test
+        required: true
+      mode:
+        description: targeted or full
+        required: true
+        default: targeted
+      suites:
+        description: Comma-separated suites (unit,integration,api,e2e,regression)
+        required: true
+        default: unit
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repopilot-qa-${{ inputs.pr_number }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      suites: ${{ steps.suites.outputs.json }}
+    steps:
+      - id: suites
+        env:
+          SUITES: ${{ inputs.suites }}
+        run: |
+          json=$(echo "$SUITES" | jq -Rc 'split(",") | map(select(length > 0))')
+          echo "json=$json" >> "$GITHUB_OUTPUT"
+
+  qa:
+    needs: plan
+    if: needs.plan.outputs.suites != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(needs.plan.outputs.suites) }}
+    name: ${{ matrix.suite }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.head_sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Run suite
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          if npm run | grep -q "^  test:$SUITE$"; then
+            npm run "test:$SUITE"
+          else
+            echo "::notice::No test:$SUITE script — skipping"
+          fi

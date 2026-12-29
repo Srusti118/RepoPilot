@@ -1,0 +1,31 @@
+# GitHub App manifest for RepoPilot.
+# Probot uses this when you run the app locally without credentials and visit
+# http://localhost:3000 — it walks you through creating the App on GitHub.
+# https://docs.github.com/en/apps/sharing-github-apps/registering-a-github-app-from-a-manifest
+
+name: RepoPilot
+description: From bug report to verified fix — AI issue triage, Developer Mode, PR review, adaptive QA and post-merge verification.
+url: https://github.com/Srusti118/RepoPilot
+public: false
+
+default_events:
+  - issues
+  - issue_comment
+  - pull_request
+  - workflow_run
+  - deployment_status
+
+default_permissions:
+  # Triage labels, analysis comments, regression issues
+  issues: write
+  # Review comments and PR summary comments
+  pull_requests: write
+  # "RepoPilot Review" and "RepoPilot Adaptive QA" check runs
+  checks: write
+  # Dispatching the QA workflow and reading its result
+  actions: write
+  # Reading code for Developer Mode, CODEOWNERS and .github/repopilot.yml
+  contents: read
+  # Deployment status events for post-merge verification
+  deployments: read
+  metadata: read
