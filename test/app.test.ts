@@ -58,6 +58,31 @@ describe("issues.opened", () => {
     // Suggest-only by default: nobody gets assigned.
     expect(gh.calls.some((c) => c.path.endsWith("/assignees"))).toBe(false);
   });
+
+  const openedByBot = (label: string) =>
+    probotWith(gh.fetchImpl as typeof fetch).receive({
+      id: "4",
+      name: "issues",
+      payload: {
+        action: "opened",
+        repository,
+        installation: { id: 1 },
+        sender: { login: "repopilot[bot]", type: "Bot" },
+        issue: { number: 7, title: "TypeError: cart is undefined", body: "...", labels: [{ name: label }], user: { login: "repopilot[bot]" } },
+      } as any,
+    });
+
+  it.each(["user-feedback", "automated-report"])("analyses an intake issue labelled %s, although a bot opened it", async (label) => {
+    await openedByBot(label);
+    const comments = gh.calls.filter((c) => c.method === "POST" && c.path === "/repos/acme/shop/issues/7/comments");
+    expect(comments).toHaveLength(1);
+    expect(comments[0]?.body.body).toContain("RepoPilot Issue Analysis");
+  });
+
+  it.each(["repopilot:regression", "dependencies"])("skips other bot issues, such as one labelled %s", async (label) => {
+    await openedByBot(label);
+    expect(gh.calls).toEqual([]);
+  });
 });
 
 describe("pull_request.opened", () => {

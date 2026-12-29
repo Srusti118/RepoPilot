@@ -6,6 +6,7 @@ import { analyzeIssue, assignIfAllowed, type IssueData } from "./handlers/issues
 import { listPrFiles, processPullRequest, runAdaptiveQa, runReview, type PrData } from "./handlers/pull-requests.js";
 import { handleQaRunCompleted } from "./handlers/qa-results.js";
 import { mergedPrsForCommit, verifyDeployment, type MergedPr } from "./handlers/verification.js";
+import { AUTOMATED_LABEL, FEEDBACK_LABEL } from "./intake/intake.js";
 
 type AnyContext = Context<"issues" | "pull_request" | "issue_comment" | "workflow_run" | "deployment_status">;
 
@@ -40,8 +41,10 @@ export function createApp(ai: AiProvider) {
   return (app: Probot) => {
     // ── Smart Issue Intelligence ───────────────────────────────────────────
     app.on(["issues.opened", "issues.reopened"], async (context) => {
-      if (context.isBot) return;
       const issue = context.payload.issue;
+      // RepoPilot opens intake issues itself, so they arrive from a bot. Every other bot issue is skipped.
+      const fromIntake = labelNames(issue.labels).some((l) => l === FEEDBACK_LABEL || l === AUTOMATED_LABEL);
+      if (context.isBot && !fromIntake) return;
       const data: IssueData = {
         number: issue.number,
         title: issue.title,

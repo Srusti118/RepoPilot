@@ -3,7 +3,6 @@
 Ideas for where RepoPilot could go. Nothing here has a date; [open issues](https://github.com/Srusti118/RepoPilot/issues) are the live list of work.
 
 **Next: make the current workflow solid**
-- Triage issues that arrive through the intake endpoints automatically
 - Receive webhooks locally with `npm run dev`, without a separate forwarder
 - More test coverage for the server, intake and event wiring
 
