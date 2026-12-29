@@ -1,6 +1,35 @@
 import { describe, expect, it } from "vitest";
 import { classifyFiles } from "../../src/qa/classify.js";
-import { renderQaPlan, renderRegressionIssue } from "../../src/render/markdown.js";
+import { renderInlineComment, renderQaPlan, renderRegressionIssue } from "../../src/render/markdown.js";
+
+describe("renderInlineComment", () => {
+  const finding = {
+    path: "README.md",
+    line: 5,
+    severity: "low",
+    category: "style",
+    title: "Clarify the example",
+    body: "Show the expected output.",
+  } as const;
+  const comment = "🔵 **Clarify the example** _(low · style)_\n\nShow the expected output.";
+
+  it("keeps a fenced code block and the text after it inside the suggestion", () => {
+    const suggestion = "```js\nconsole.log(42);\n```\nThis prints 42.";
+    const md = renderInlineComment({ ...finding, suggestion });
+    expect(md).toBe([comment, "", "````suggestion", suggestion, "````"].join("\n"));
+  });
+
+  it("uses one more backtick than the longest run in the suggestion", () => {
+    const suggestion = "Use `code` inside ````` or ``` fences.";
+    const md = renderInlineComment({ ...finding, suggestion });
+    expect(md).toBe([comment, "", "``````suggestion", suggestion, "``````"].join("\n"));
+  });
+
+  it("keeps the original formatting for an ordinary suggestion", () => {
+    const md = renderInlineComment({ ...finding, suggestion: "This prints 42.\n" });
+    expect(md).toBe([comment, "", "```suggestion", "This prints 42.", "```"].join("\n"));
+  });
+});
 
 describe("renderers", () => {
   it("renders a QA plan with its classification", () => {

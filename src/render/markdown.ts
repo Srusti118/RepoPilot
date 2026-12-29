@@ -95,7 +95,14 @@ export function renderDeveloperMode(dev: DeveloperMode): string {
 
 export function renderInlineComment(finding: Finding): string {
   const lines = [`${SEVERITY_ICON[finding.severity]} **${finding.title}** _(${finding.severity} · ${finding.category})_`, "", finding.body];
-  if (finding.suggestion.trim()) lines.push("", "```suggestion", finding.suggestion.replace(/\n$/, ""), "```");
+  if (finding.suggestion.trim()) {
+    let fenceLength = 3;
+    for (const [run] of finding.suggestion.matchAll(/`+/g)) {
+      fenceLength = Math.max(fenceLength, run.length + 1);
+    }
+    const fence = "`".repeat(fenceLength);
+    lines.push("", `${fence}suggestion`, finding.suggestion.replace(/\n$/, ""), fence);
+  }
   return lines.join("\n");
 }
 
