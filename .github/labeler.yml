@@ -1,0 +1,37 @@
+# Labels for pull requests by changed path, applied by .github/workflows/bot-labeler.yml (actions/labeler v5).
+"area: intake":
+  - changed-files:
+      - any-glob-to-any-file: ["src/intake/**"]
+"area: triage":
+  - changed-files:
+      - any-glob-to-any-file: ["src/intelligence/triage.ts", "src/assignment/**", "src/handlers/issues.ts"]
+"area: developer-mode":
+  - changed-files:
+      - any-glob-to-any-file: ["src/intelligence/developer-mode.ts", "src/github/repo-context.ts"]
+"area: review":
+  - changed-files:
+      - any-glob-to-any-file: ["src/pr/**", "src/handlers/pull-requests.ts"]
+"area: qa":
+  - changed-files:
+      - any-glob-to-any-file: ["src/qa/**", "src/handlers/qa-results.ts", "templates/repopilot-qa.yml"]
+"area: verification":
+  - changed-files:
+      - any-glob-to-any-file: ["src/verify/**", "src/handlers/verification.ts"]
+"area: commands":
+  - changed-files:
+      - any-glob-to-any-file: ["src/handlers/commands.ts"]
+"area: ai":
+  - changed-files:
+      - any-glob-to-any-file: ["src/ai/**"]
+"area: server":
+  - changed-files:
+      - any-glob-to-any-file: ["src/server.ts", "src/app.ts", "src/config.ts", "src/probot-entry.ts"]
+"area: infra":
+  - changed-files:
+      - any-glob-to-any-file: [".github/**", "Dockerfile", "app.yml", "package.json", "package-lock.json", "tsconfig*.json"]
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ["docs/**", "*.md"]
+testing:
+  - changed-files:
+      - any-glob-to-any-file: ["test/**", ".github/bot/test/**"]

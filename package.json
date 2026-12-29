@@ -31,8 +31,10 @@
     "setup": "npm run build && probot run ./dist/probot-entry.js",
     "dev": "tsx watch src/server.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "test": "vitest run --dir test",
+    "test:watch": "vitest --dir test",
+    "test:bot": "node --test .github/bot/test/*.test.cjs",
+    "check": "npm run typecheck && npm test && npm run test:bot && npm run build"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

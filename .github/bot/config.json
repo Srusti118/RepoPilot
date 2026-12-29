@@ -1,0 +1,9 @@
+{
+  "maintainers": ["Srusti118"],
+  "assignment": {
+    "maxOpenPerUser": 2,
+    "reminderDays": 7,
+    "unassignDays": 10
+  },
+  "notReadyLabels": ["needs info", "question", "wontfix", "duplicate", "invalid"]
+}

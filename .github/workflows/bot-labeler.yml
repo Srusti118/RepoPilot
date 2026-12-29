@@ -1,0 +1,22 @@
+# Adds area labels to pull requests from the paths they change (.github/labeler.yml).
+# pull_request_target is needed to label pull requests from forks. It is safe only because this
+# workflow never checks out or runs the pull request's code: don't add a checkout step here.
+name: Contributor bot · PR labels
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/labeler@v5
+        with:
+          sync-labels: false

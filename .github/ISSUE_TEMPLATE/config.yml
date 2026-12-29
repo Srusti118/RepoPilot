@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Contributing guide
+    url: https://github.com/Srusti118/RepoPilot/blob/main/CONTRIBUTING.md
+    about: How to pick an issue, run the project and open a pull request
+  - name: Report a security vulnerability
+    url: https://github.com/Srusti118/RepoPilot/security/advisories/new
+    about: Please report security problems privately here, not in a public issue (see SECURITY.md)

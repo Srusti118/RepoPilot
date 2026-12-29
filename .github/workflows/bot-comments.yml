@@ -1,0 +1,26 @@
+# Contributor bot: /assign and /unassign on issues. See docs/Bot.md.
+# issue_comment always runs from the default branch, so pull request code is never checked out here.
+name: Contributor bot · Commands
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  command:
+    if: >-
+      !github.event.issue.pull_request && github.event.comment.user.type != 'Bot' &&
+      (contains(github.event.comment.body, '/assign') || contains(github.event.comment.body, '/unassign'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/github-script@v7
+        with:
+          script: await require("./.github/bot/commands.cjs")({ github, context, core });

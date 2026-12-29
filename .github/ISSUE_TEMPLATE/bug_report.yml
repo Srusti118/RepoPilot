@@ -1,0 +1,71 @@
+name: Bug report
+description: Report something that is not working as expected
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Remove tokens, private keys and private repository details before you paste logs. For security problems, use [SECURITY.md](https://github.com/Srusti118/RepoPilot/blob/main/SECURITY.md) instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part?
+      options:
+        - Issue triage
+        - Developer Mode
+        - Contributor suggestions
+        - PR review
+        - Adaptive QA
+        - Post-merge verification
+        - Slash commands
+        - Feedback and error intake
+        - Setup, server or Docker
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open an issue with ...
+        2. Comment `/repopilot ...`
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+  - type: dropdown
+    id: ai
+    attributes:
+      label: Was AI analysis on?
+      options: ["Yes (Claude key set)", "No (heuristics only)", "Not sure"]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: RepoPilot commit and Node.js version
+      placeholder: 92b1eda, Node 24.1
+  - type: textarea
+    id: config
+    attributes:
+      label: .github/repopilot.yml
+      description: If you have one. Remove anything private.
+      render: yaml
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      render: text
