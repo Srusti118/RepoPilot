@@ -36,9 +36,25 @@ export const COMMANDS: Record<Command["name"], CommandSpec> = {
   verify: { usage: "/repopilot verify", description: "Re-run post-merge verification for a merged PR.", privileged: true, scope: "pr" },
 };
 
-/** Parse the first `/repopilot …` line of a comment. Returns null when the comment holds no command. */
+/** The lines of a comment that Markdown doesn't show as code (fenced, or indented by four or more spaces). */
+function linesOutsideCode(body: string): string[] {
+  const lines: string[] = [];
+  let fence = ""; // the open fence, e.g. "```"; one that is never closed runs to the end
+  for (const line of body.split(/\r?\n/)) {
+    if (fence) {
+      const closing = line.match(/^ {0,3}(`{3,}|~{3,})[ \t]*$/)?.[1];
+      if (closing?.startsWith(fence)) fence = "";
+      continue;
+    }
+    fence = line.match(/^ {0,3}(`{3,}(?=[^`]*$)|~{3,})/)?.[1] ?? "";
+    if (!fence && !/^(?: {4}| {0,3}\t)/.test(line)) lines.push(line);
+  }
+  return lines;
+}
+
+/** Parse the first `/repopilot …` line of a comment, ignoring code blocks. Returns null when the comment holds no command. */
 export function parseCommand(body: string): Command | { name: "unknown"; raw: string } | null {
-  const line = body.split(/\r?\n/).find((l) => /^\s*\/repopilot\b/i.test(l));
+  const line = linesOutsideCode(body).find((l) => /^\s*\/repopilot\b/i.test(l));
   if (!line) return null;
   const [, sub = "help", ...args] = line.trim().split(/\s+/);
   switch (sub.toLowerCase()) {
