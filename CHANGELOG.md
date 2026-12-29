@@ -8,6 +8,7 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 - Contributor docs: contributing guide, code of conduct, security policy, SWoC guide, and setup, architecture, workflow, testing, decision, configuration and API pages in `docs/`.
 - Issue forms, a pull request template, code owners and Dependabot.
 - Contributor bot: `/assign` and `/unassign` on issues, assignment reminders, stale pull requests and area labels.
+- A 30-second demo video in the README.
 - `npm run check`, which runs the same checks as CI.
 
 ### Changed
