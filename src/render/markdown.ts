@@ -99,6 +99,16 @@ export function renderInlineComment(finding: Finding): string {
   return lines.join("\n");
 }
 
+const MAX_RENDERED_FILES = 50;
+
+function cappedFileBullets(files: string[], limit = MAX_RENDERED_FILES): string {
+  const shown = files.slice(0, limit).map((f) => `\`${f}\``);
+  if (files.length > limit) {
+    shown.push(`…and ${(files.length - limit).toLocaleString("en-US")} more`);
+  }
+  return bullets(shown);
+}
+
 export function renderReviewBody(result: ReviewResult, blocking: Finding[]): string {
   const counts = [...result.inline, ...result.general].reduce<Record<string, number>>((acc, f) => {
     acc[f.severity] = (acc[f.severity] ?? 0) + 1;
@@ -130,7 +140,7 @@ export function renderReviewBody(result: ReviewResult, blocking: Finding[]): str
   }
   if (result.testGaps.length) parts.push("### 🧪 Test gaps", bullets(result.testGaps));
   if (result.skippedFiles.length) {
-    parts.push(`<details><summary>Files not reviewed (${result.skippedFiles.length})</summary>\n\n${bullets(result.skippedFiles.map((f) => `\`${f}\``))}\n</details>`);
+    parts.push(`<details><summary>Files not reviewed (${result.skippedFiles.length})</summary>\n\n${cappedFileBullets(result.skippedFiles)}\n</details>`);
   }
   parts.push("<sub>RepoPilot comments only — it never approves or merges. A maintainer makes the final call.</sub>", FOOTER);
   return parts.join("\n\n");
@@ -146,7 +156,7 @@ export function renderQaPlan(plan: QaPlan, classification: Classification, runUr
     `<details><summary>Change classification (${classification.totalFiles} files, ${classification.totalLines} lines)</summary>\n\n${Object.entries(
       classification.byCategory,
     )
-      .map(([cat, files]) => `**${cat}**\n${bullets(files.map((f) => `\`${f}\``))}`)
+      .map(([cat, files]) => `**${cat}**\n${cappedFileBullets(files)}`)
       .join("\n\n")}\n</details>`,
     runUrl ? `[View QA run](${runUrl})` : "",
     "<sub>Override with the `qa:full` / `qa:targeted` / `qa:skip` labels or `/repopilot qa full`.</sub>",

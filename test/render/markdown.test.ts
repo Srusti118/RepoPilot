@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { classifyFiles } from "../../src/qa/classify.js";
-import { renderQaPlan, renderRegressionIssue } from "../../src/render/markdown.js";
+import { renderQaPlan, renderRegressionIssue, renderReviewBody } from "../../src/render/markdown.js";
 
 describe("renderers", () => {
   it("renders a QA plan with its classification", () => {
@@ -31,5 +31,42 @@ describe("renderers", () => {
     expect(body).toContain("@alice");
     expect(body).toContain("cc @org/oncall");
     expect(body).toContain("abcdef1");
+  });
+
+  it("caps file lists in large QA plans under GitHub's comment limit", () => {
+    const files = Array.from({ length: 3000 }, (_, i) => ({
+      filename: `packages/service-${i}/src/components/VeryLongComponentName_${i}.tsx`,
+    }));
+    const md = renderQaPlan(
+      { mode: "full", suites: ["unit"], reasons: ["Large monorepo change."] },
+      classifyFiles(files),
+    );
+    expect(md.length).toBeLessThan(65_000);
+    expect(md).toContain("3000 files");
+    expect(md).toContain("…and 2,950 more");
+  });
+
+  it("caps skipped files in large review bodies under GitHub's comment limit", () => {
+    const skippedFiles = Array.from(
+      { length: 3000 },
+      (_, i) => `packages/service-${i}/src/generated/LongGeneratedFile_${i}.ts`,
+    );
+    const md = renderReviewBody(
+      {
+        source: "heuristic",
+        summary: "Reviewed core files.",
+        risk: "low",
+        inline: [],
+        general: [],
+        testGaps: [],
+        skippedFiles,
+        reviewedFiles: 10,
+        addressesLinkedIssue: "no-linked-issue",
+      },
+      [],
+    );
+    expect(md.length).toBeLessThan(65_000);
+    expect(md).toContain("Files not reviewed (3000)");
+    expect(md).toContain("…and 2,950 more");
   });
 });
