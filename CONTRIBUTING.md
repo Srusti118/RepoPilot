@@ -49,7 +49,7 @@ To see RepoPilot comment on a real repository, register your own test App: [docs
 | `src/render/markdown.ts` | Every comment and check summary RepoPilot writes |
 | `src/server.ts`, `src/intake/` | HTTP server, feedback and error intake |
 | `src/config.ts` | The schema for `.github/repopilot.yml` |
-| `test/` | Vitest tests |
+| `test/` | Vitest tests, in the same layout as `src/` ([how to write one](docs/Testing.md)) |
 
 [docs/Architecture.md](docs/Architecture.md) shows how they fit together.
 

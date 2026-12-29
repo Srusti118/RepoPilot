@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { ClaudeProvider } from "../src/ai/client.js";
+import { ClaudeProvider } from "../../src/ai/client.js";
 
 const schema = z.object({ answer: z.string() });
 

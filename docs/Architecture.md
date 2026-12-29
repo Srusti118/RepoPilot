@@ -27,6 +27,8 @@ flowchart LR
 | `deployment_status.created`, or `pull_request.closed` when the trigger is `merge` | `handlers/verification.ts` | Verified issues, or a regression issue |
 | `issue_comment.created` | `app.ts`, `handlers/commands.ts` | A slash command runs |
 
+[Workflows](Workflows.md) goes through each one step by step.
+
 ## Source layout
 
 ```text
@@ -47,7 +49,7 @@ src/
   probot-entry.ts  entry point for `npm run setup`
 ```
 
-Handlers call GitHub; the logic folders are mostly pure functions, which is why they're easy to test.
+Handlers call GitHub; the logic folders are mostly pure functions, which is why they're easy to test. `test/` has the same layout as `src/`: see [Testing](Testing.md).
 
 ## Key ideas
 
@@ -58,6 +60,8 @@ Handlers call GitHub; the logic folders are mostly pure functions, which is why 
 **Untrusted text is data.** Issues, comments and diffs go into prompts through `fence()`, which stops them closing their own tag, and every system prompt says not to follow instructions inside. Developer Mode drops file paths that don't exist in the repository. Model output is never executed.
 
 **People decide.** Reviews use the `COMMENT` event only. Commands other than `help` need write access, except `analyze`, which the issue's author can also run. QA on fork pull requests waits for a maintainer.
+
+The reasons behind these are in [Decisions](Decisions.md).
 
 ## Adding something
 

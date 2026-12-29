@@ -1,34 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_CONFIG, parseConfig } from "../src/config.js";
-import { classifyFiles } from "../src/qa/classify.js";
-import { planQa } from "../src/qa/plan.js";
+import { DEFAULT_CONFIG, parseConfig } from "../../src/config.js";
+import { classifyFiles } from "../../src/qa/classify.js";
+import { planQa } from "../../src/qa/plan.js";
 
 const files = (...names: string[]) => names.map((filename) => ({ filename, additions: 5, deletions: 1 }));
-
-describe("classifyFiles", () => {
-  it("sorts files into categories with tests winning over ui", () => {
-    const c = classifyFiles(files("src/components/Button.tsx", "src/components/Button.test.tsx", "README.md", "src/api/users.ts", "src/lib/math.ts"));
-    expect(c.byCategory).toEqual({
-      ui: ["src/components/Button.tsx"],
-      tests: ["src/components/Button.test.tsx"],
-      docs: ["README.md"],
-      api: ["src/api/users.ts"],
-      core: ["src/lib/math.ts"],
-    });
-    expect(c.totalFiles).toBe(5);
-    expect(c.totalLines).toBe(30);
-  });
-
-  it("detects dependency, database and infrastructure changes", () => {
-    const c = classifyFiles(files("package.json", "db/migrations/001_init.sql", ".github/workflows/ci.yml"));
-    expect(c.categories).toEqual(["database", "dependencies", "infrastructure"]);
-  });
-
-  it("lets custom categories take precedence", () => {
-    const c = classifyFiles(files("src/payments/charge.ts"), { payments: ["src/payments/**"] });
-    expect(c.byCategory).toEqual({ payments: ["src/payments/charge.ts"] });
-  });
-});
 
 describe("planQa", () => {
   const qa = DEFAULT_CONFIG.qa;
@@ -81,24 +56,5 @@ describe("planQa", () => {
     expect(plan.suites).toEqual(["unit", "integration", "api", "e2e", "regression", "visual"]);
     const full = parseConfig({ qa: { mode: "full" } }).qa;
     expect(planQa({ classification: classifyFiles(files("src/a.ts")), config: full }).mode).toBe("full");
-  });
-});
-
-describe("config", () => {
-  it("fills every default from an empty file", () => {
-    expect(DEFAULT_CONFIG.features.adaptiveQa).toBe(true);
-    expect(DEFAULT_CONFIG.qa.workflow).toBe("repopilot-qa.yml");
-    expect(DEFAULT_CONFIG.review.blockingSeverity).toBe("critical");
-    expect(DEFAULT_CONFIG.assignment.suggestOnly).toBe(true);
-  });
-
-  it("keeps defaults for fields not set in a partial section", () => {
-    const config = parseConfig({ qa: { mode: "full" }, verification: { healthChecks: [{ name: "home", url: "https://example.com" }] } });
-    expect(config.qa.workflow).toBe("repopilot-qa.yml");
-    expect(config.verification.healthChecks[0]).toMatchObject({ expectStatus: 200, timeoutMs: 10_000 });
-  });
-
-  it("rejects invalid values", () => {
-    expect(() => parseConfig({ qa: { mode: "sometimes" } })).toThrow();
   });
 });

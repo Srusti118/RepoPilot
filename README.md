@@ -174,6 +174,9 @@ The source is organised by workflow stage: [docs/Architecture.md](docs/Architect
 | [Configuration](docs/Configuration.md) | Environment variables and `.github/repopilot.yml` |
 | [API](docs/API.md) | Feedback and error-report endpoints |
 | [Architecture](docs/Architecture.md) | How the code fits together |
+| [Workflows](docs/Workflows.md) | Each stage step by step, with diagrams |
+| [Decisions](docs/Decisions.md) | Why it works this way, and what each choice costs |
+| [Testing](docs/Testing.md) | Where tests go and how to write one without a network |
 | [Roadmap](docs/Roadmap.md) | What may come next |
 | [SWoC guide](docs/SWOC.md) | Dates, points, labels and rules |
 | [Contributor bot](docs/Bot.md) | `/assign`, reminders and labels in this repository |
