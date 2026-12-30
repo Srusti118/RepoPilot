@@ -1,12 +1,12 @@
 # Examples
 
-What RepoPilot posts at each stage, produced by the functions in [`src/render/markdown.ts`](../src/render/markdown.ts). Everything here is made up: the repository, the people, the code and the links, which don't lead anywhere.
+What RepoPilot posts at each stage, produced by the functions in [`src/render/markdown.ts`](../src/render/markdown.ts). The repository, people and code in the examples are fictional. Links inside the examples are placeholders.
 
 ---
 
 ## Issue analysis
 
-Posted on an issue when it is opened; for bugs it includes Developer Mode and suggested contributors.
+Posted when an issue opens. A bug report may include Developer Mode. Contributor suggestions appear when assignment is enabled and the ranking finds candidates.
 
 <!-- repopilot:issue-analysis -->
 
@@ -119,7 +119,7 @@ Defaults the cart's items to an empty list so `total()` returns 0 for a new sess
 
 ## Inline comment
 
-Posted on the changed line for each review finding that falls inside the diff.
+RepoPilot posts findings on changed lines up to `review.maxComments`. Additional findings appear in the review summary.
 
 🟠 **Still crashes when the cart is missing** _(high · bug)_
 
@@ -153,8 +153,6 @@ Posted on a pull request when RepoPilot decides what QA the change needs.
 **tests**
 - `test/cart/total.test.js`
 </details>
-
-[View QA run](https://github.com/lanternfish-example-labs/parcel-shop/actions/runs/1000000001)
 
 <sub>Override with the `qa:full` / `qa:targeted` / `qa:skip` labels or `/repopilot qa full`.</sub>
 
