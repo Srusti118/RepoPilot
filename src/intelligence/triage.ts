@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { AiProvider } from "../ai/client.js";
+import type { RepoRef } from "../github/types.js";
 import { UNTRUSTED_INPUT_RULES, fence } from "../ai/prompts.js";
 
 export const SEVERITIES = ["critical", "high", "medium", "low"] as const;
@@ -42,8 +43,9 @@ Only report what the issue says. Do not invent reproduction steps; list what is 
 
 ${UNTRUSTED_INPUT_RULES}`;
 
-export async function triageIssue(ai: AiProvider, issue: IssueInput): Promise<IssueTriage> {
+export async function triageIssue(ai: AiProvider, issue: IssueInput, repo: RepoRef): Promise<IssueTriage> {
   const result = await ai.structured({
+    repo, task: "triage",
     schema: IssueTriageSchema,
     system: SYSTEM,
     prompt: `Triage this issue.\n\n${fence("issue_title", issue.title)}\n\n${fence("issue_body", issue.body || "(empty)")}`,

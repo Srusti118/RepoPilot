@@ -12,11 +12,18 @@ Set these where RepoPilot runs. [`.env.example`](../.env.example) has them all.
 | `WEBHOOK_PROXY_URL` | Your smee.io channel. Used by `npm run setup`; for `npm start` and `npm run dev`, run the [forwarder](Setup.md#receiving-webhooks-on-your-machine) |
 | `ANTHROPIC_API_KEY` | Turns on AI analysis |
 | `REPOPILOT_MODEL` | Claude model. The default is `DEFAULT_MODEL` in `src/ai/client.ts` |
+| `REPOPILOT_DAILY_TOKEN_LIMIT` | Optional non-negative safe integer token limit per repository per UTC day; unset or empty means unlimited |
 | `REPOPILOT_AI` | `off` forces heuristics-only mode even with a key |
 | `REPOPILOT_INTAKE_TOKEN` | Bearer token for the [intake endpoints](API.md). Unset means intake is off |
 | `REPOPILOT_INTAKE_REPOS` | Comma-separated `owner/repo` list that intake accepts. Unset means every repository the App is installed on |
 | `PORT` | Default `3000` |
 | `LOG_LEVEL` | For example `info` or `debug` |
+
+For example, set `REPOPILOT_DAILY_TOKEN_LIMIT=1000000` to limit each repository independently. Values must contain only decimal digits and be at most `9007199254740991`; zero blocks all AI requests. An unset or empty value imposes no limit. Negative, fractional, non-numeric, whitespace-only, and unsafe integer values disable AI and produce an error log.
+
+Consumption is input plus output plus cache-creation and cache-read input tokens, using the usage reported by Anthropic. Requests are charged to the UTC day on which they start, even if they finish after midnight. Once reported usage reaches the limit, later requests for that repository use heuristics. A request's final usage is unknown beforehand, and simultaneous in-flight requests can overshoot the limit. Usage unavailable after a provider failure cannot be counted.
+
+Counters are in memory; expired days are cleaned up on later requests or completions once no requests for that day remain in flight. Restarting the process resets them; multiple instances maintain separate counters and limits. This is not a hard spending cap.
 
 ## Per-repository options
 

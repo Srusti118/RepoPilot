@@ -13,7 +13,7 @@ describe("Developer Mode", () => {
       filePaths: ["src/components/CheckoutForm.tsx"],
       files: [],
       rankedPaths: ["src/components/CheckoutForm.tsx"],
-    });
+    }, { owner: "acme", repo: "shop" });
     expect(dev.source).toBe("heuristic");
     expect(dev.confidence).toBe("low");
     expect(dev.affectedFiles.map((f) => f.path)).toEqual(["src/components/CheckoutForm.tsx"]);
@@ -45,7 +45,7 @@ describe("Developer Mode", () => {
       filePaths: ["src/components/CheckoutForm.tsx"],
       files: [],
       rankedPaths: [],
-    });
+    }, { owner: "acme", repo: "shop" });
     expect(dev.affectedFiles.map((f) => f.path)).toEqual(["src/components/CheckoutForm.tsx"]);
   });
 });

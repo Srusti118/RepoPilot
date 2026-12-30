@@ -1,6 +1,7 @@
 import picomatch from "picomatch";
 import { z } from "zod";
 import type { AiProvider } from "../ai/client.js";
+import type { RepoRef } from "../github/types.js";
 import { UNTRUSTED_INPUT_RULES, fence } from "../ai/prompts.js";
 import type { RepoPilotConfig } from "../config.js";
 import { parsePatch } from "./diff.js";
@@ -48,7 +49,7 @@ ${UNTRUSTED_INPUT_RULES}`;
 
 const DIFF_BUDGET = 150_000;
 
-export async function reviewPullRequest(ai: AiProvider, input: ReviewInput): Promise<ReviewResult> {
+export async function reviewPullRequest(ai: AiProvider, input: ReviewInput, repo: RepoRef): Promise<ReviewResult> {
   const ignore = picomatch(input.config.ignore, { dot: true });
   const reviewable = input.files.filter((f) => !ignore(f.filename) && f.patch);
   const skippedFiles = input.files.filter((f) => !reviewable.includes(f)).map((f) => f.filename);
@@ -84,7 +85,7 @@ export async function reviewPullRequest(ai: AiProvider, input: ReviewInput): Pro
     .join("\n\n");
 
   const aiReview = included.length
-    ? await ai.structured({ schema: AiReviewSchema, system: SYSTEM, prompt, effort: "high", maxTokens: 32000 })
+    ? await ai.structured({ repo, task: "review", schema: AiReviewSchema, system: SYSTEM, prompt, effort: "high", maxTokens: 32000 })
     : null;
 
   const all = sortFindings(dedupe([...mechanical, ...(aiReview?.findings ?? [])]));

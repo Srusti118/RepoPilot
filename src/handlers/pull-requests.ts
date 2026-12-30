@@ -79,7 +79,7 @@ export async function runReview(ctx: PrContext, pr: PrData, files: PrFile[]): Pr
       files,
       linkedIssues: linkedIssues.filter((i) => i !== null),
       config: ctx.config.review,
-    });
+    }, repo);
 
     const blocking = [...result.inline, ...result.general].filter((f) => severityAtLeast(f.severity, ctx.config.review.blockingSeverity));
     await postInlineComments(ctx, pr, result);

@@ -139,6 +139,7 @@ Issues are public on public repositories. Don't send emails, names or other pers
 | `WEBHOOK_PROXY_URL` | smee.io channel for local webhooks. `npm start` and `npm run dev` need a [separate forwarder](docs/Setup.md#receiving-webhooks-on-your-machine) |
 | `ANTHROPIC_API_KEY` | Enables AI analysis. If it isn't set, RepoPilot falls back to heuristics. |
 | `REPOPILOT_MODEL` | Claude model (default `claude-opus-5-5`) |
+| `REPOPILOT_DAILY_TOKEN_LIMIT` | Optional per-repository daily token limit; see [Configuration](docs/Configuration.md) |
 | `REPOPILOT_AI=off` | Force heuristics-only mode |
 | `REPOPILOT_INTAKE_TOKEN` | Bearer token for the intake endpoints. If it isn't set, intake is disabled. |
 | `REPOPILOT_INTAKE_REPOS` | Comma-separated `owner/repo` allowlist for intake. If it isn't set, every repository with the App installed is accepted. |
@@ -152,7 +153,7 @@ Per-repository options go in `.github/repopilot.yml`: start from [`templates/rep
 - **Untrusted input.** Issue bodies, comments and diffs reach Claude inside tagged blocks, and the instructions tell it to treat that content as data. Output is schema-validated (structured outputs). File paths cited in Developer Mode are checked against the real tree, and inline comments go only on lines in the diff. RepoPilot never executes model output.
 - **Works without AI.** Every stage has a deterministic fallback: keyword triage, path-ranked Developer Mode, static review checks, and rule-based QA planning.
 - **Your code and Claude.** With a key set, issue text, diffs and the source files relevant to an issue are sent to Anthropic's API. `REPOPILOT_AI=off` sends nothing to Anthropic.
-- **Stateless.** Nothing is stored. RepoPilot finds its own comments by hidden markers and matches QA runs to PRs through the workflow `run-name`.
+- **Minimal state.** Usage counters are held in memory for the daily AI limit. RepoPilot finds its own comments by hidden markers and matches QA runs to PRs through the workflow `run-name`.
 - **Refusal fallback.** Claude requests use the server-side fallback (`fallbacks: "default"`), so a safety-classifier decline is retried on a fallback model in the same call.
 
 ## Development

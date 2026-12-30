@@ -29,7 +29,7 @@ describe("heuristic triage", () => {
   });
 
   it("uses the heuristic path when AI is disabled", async () => {
-    expect((await triageIssue(disabledAi, BUG)).source).toBe("heuristic");
+    expect((await triageIssue(disabledAi, BUG, { owner: "acme", repo: "shop" })).source).toBe("heuristic");
   });
 
   it("extracts code-like keywords", () => {

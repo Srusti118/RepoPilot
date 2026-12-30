@@ -23,6 +23,8 @@ echo "ANTHROPIC_API_KEY=sk-ant-..." >> .env
 
 Without a key, RepoPilot uses rules and keyword matching only. With one, issue text, diffs and relevant source files are sent to Anthropic's API.
 
+Optionally set `REPOPILOT_DAILY_TOKEN_LIMIT=1000000` in `.env` to limit daily token usage per repository. Exhausted budgets use heuristics. The limit and its in-memory, concurrency and restart limitations are described in [Configuration](Configuration.md#environment-variables).
+
 ## 3. Start it
 
 ```bash
@@ -54,7 +56,7 @@ Open an issue titled "Crash when saving" to see the first comment.
 
 ## 5. Deploy
 
-RepoPilot is a single stateless Node.js process.
+RepoPilot runs as a single Node.js process; daily AI usage counters are held in memory.
 
 ```bash
 docker build -t repopilot .
