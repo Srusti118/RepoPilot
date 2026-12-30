@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { ClaudeProvider } from "../../src/ai/client.js";
+import { ClaudeProvider, createAiProvider, disabledAi } from "../../src/ai/client.js";
 
 const schema = z.object({ answer: z.string() });
 
@@ -31,6 +31,23 @@ function provider(client: Anthropic) {
 const request = { schema, system: "s", prompt: "p", maxTokens: 32_000 };
 
 describe("ClaudeProvider", () => {
+  it("keeps Anthropic as the default and respects the AI off switch", () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
+    try {
+      expect(createAiProvider({ warn: vi.fn(), error: vi.fn() }, { ANTHROPIC_API_KEY: "test-key" })).toBeInstanceOf(ClaudeProvider);
+      expect(createAiProvider({ warn: vi.fn(), error: vi.fn() }, { ANTHROPIC_API_KEY: "test-key", REPOPILOT_AI: "off" })).toBe(disabledAi);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("does not log private content from API errors", async () => {
+    const fetch = vi.fn(async () => new Response(JSON.stringify({ error: { type: "api_error", message: "private-prompt secret-key" } }), { status: 500, headers: { "content-type": "application/json" } }));
+    const { ai, log } = provider(new Anthropic({ apiKey: "secret-key", maxRetries: 0, fetch }));
+    expect(await ai.structured({ ...request, prompt: "private-prompt" })).toBeNull();
+    expect(JSON.stringify([log.warn.mock.calls, log.error.mock.calls])).not.toMatch(/private-prompt|secret-key/);
+  });
+
   it("sends requests as large as the PR review's and returns the parsed output", async () => {
     const { client, fetch } = fakeClient('{"answer":"ok"}');
     const { ai, log } = provider(client);

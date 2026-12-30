@@ -11,8 +11,11 @@ Set these where RepoPilot runs. [`.env.example`](../.env.example) has them all.
 | `WEBHOOK_SECRET` | Verifies that webhooks come from GitHub |
 | `WEBHOOK_PROXY_URL` | Your smee.io channel. Used by `npm run setup`; for `npm start` and `npm run dev`, run the [forwarder](Setup.md#receiving-webhooks-on-your-machine) |
 | `ANTHROPIC_API_KEY` | Turns on AI analysis |
-| `REPOPILOT_MODEL` | Claude model. The default is `DEFAULT_MODEL` in `src/ai/client.ts` |
-| `REPOPILOT_AI` | `off` forces heuristics-only mode even with a key |
+| `REPOPILOT_AI_PROVIDER` | `anthropic` (default), `openai`, or `ollama` |
+| `REPOPILOT_AI_BASE_URL` | OpenAI-compatible API base URL; defaults to `https://api.openai.com/v1` for `openai` and `http://localhost:11434/v1` for `ollama` |
+| `REPOPILOT_AI_API_KEY` | Optional bearer token for the OpenAI-compatible endpoint |
+| `REPOPILOT_MODEL` | Model name; required for `openai` and `ollama`, defaults to `DEFAULT_MODEL` for Anthropic |
+| `REPOPILOT_AI` | `off` forces heuristics-only mode for all providers |
 | `REPOPILOT_INTAKE_TOKEN` | Bearer token for the [intake endpoints](API.md). Unset means intake is off |
 | `REPOPILOT_INTAKE_REPOS` | Comma-separated `owner/repo` list that intake accepts. Unset means every repository the App is installed on |
 | `PORT` | Default `3000` |
