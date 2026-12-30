@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { z } from "zod";
+import { OpenAiCompatibleProvider } from "./openai-compatible.js";
 
 export const DEFAULT_MODEL = "claude-opus-5-5";
 
@@ -32,7 +33,7 @@ export const disabledAi: AiProvider = {
   },
 };
 
-interface Logger {
+export interface Logger {
   warn(obj: unknown, msg?: string): void;
   error(obj: unknown, msg?: string): void;
 }
@@ -68,7 +69,7 @@ export class ClaudeProvider implements AiProvider {
       const response = await stream.finalMessage();
 
       if (response.stop_reason === "refusal") {
-        this.log.warn({ stop_details: response.stop_details }, "Claude declined the request");
+        this.log.warn({}, "Claude declined the request");
         return null;
       }
       if (response.stop_reason === "max_tokens") {
@@ -82,9 +83,9 @@ export class ClaudeProvider implements AiProvider {
       } else if (error instanceof Anthropic.AuthenticationError) {
         this.log.error({ status: error.status }, "Claude authentication failed — check ANTHROPIC_API_KEY");
       } else if (error instanceof Anthropic.APIError) {
-        this.log.error({ status: error.status, message: error.message }, "Claude API error");
+        this.log.error({ status: error.status }, "Claude API error");
       } else {
-        this.log.error({ err: error }, "Unexpected error calling Claude");
+        this.log.error({}, "Unexpected error calling Claude");
       }
       return null;
     }
@@ -94,6 +95,25 @@ export class ClaudeProvider implements AiProvider {
 /** Build the provider from the environment. AI features turn off cleanly if no credentials are present. */
 export function createAiProvider(log: Logger, env: NodeJS.ProcessEnv = process.env): AiProvider {
   if (env.REPOPILOT_AI === "off") return disabledAi;
+  const provider = env.REPOPILOT_AI_PROVIDER || "anthropic";
+  if (provider === "openai" || provider === "ollama") {
+    const baseUrl = env.REPOPILOT_AI_BASE_URL || (provider === "ollama" ? "http://localhost:11434/v1" : "https://api.openai.com/v1");
+    const model = env.REPOPILOT_MODEL;
+    if (!model) {
+      log.warn({}, "No model configured for OpenAI-compatible provider - AI features disabled");
+      return disabledAi;
+    }
+    try {
+      return new OpenAiCompatibleProvider(log, baseUrl, model, env.REPOPILOT_AI_API_KEY);
+    } catch {
+      log.warn({}, "Invalid OpenAI-compatible base URL - AI features disabled");
+      return disabledAi;
+    }
+  }
+  if (provider !== "anthropic") {
+    log.warn({}, "Unknown AI provider - AI features disabled");
+    return disabledAi;
+  }
   if (!env.ANTHROPIC_API_KEY && !env.ANTHROPIC_AUTH_TOKEN && !env.ANTHROPIC_PROFILE) {
     log.warn({}, "No Anthropic credentials found — AI features disabled, heuristics only");
     return disabledAi;
