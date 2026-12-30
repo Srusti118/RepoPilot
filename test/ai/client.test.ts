@@ -24,11 +24,11 @@ function fakeClient(text: string, stopReason = "end_turn") {
 }
 
 function provider(client: Anthropic) {
-  const log = { warn: vi.fn(), error: vi.fn() };
+  const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
   return { log, ai: new ClaudeProvider(log, "test-model", client) };
 }
 
-const request = { schema, system: "s", prompt: "p", maxTokens: 32_000 };
+const request = { schema, system: "s", prompt: "p", maxTokens: 32_000, repo: { owner: "acme", repo: "shop" }, task: "triage" as const };
 
 describe("ClaudeProvider", () => {
   it("sends requests as large as the PR review's and returns the parsed output", async () => {
@@ -48,8 +48,29 @@ describe("ClaudeProvider", () => {
 
   it("returns null when the output is cut off or doesn't match the schema", async () => {
     for (const text of ['{"answer":', '{"other":1}']) {
-      const { ai } = provider(fakeClient(text).client);
+      const { ai, log } = provider(fakeClient(text).client);
       expect(await ai.structured(request)).toBeNull();
+      expect(log.warn).toHaveBeenCalledWith(expect.objectContaining({ outcome: "invalid_output", inputTokens: 1, outputTokens: 5, totalTokens: 6, dailyConsumption: 6 }), expect.any(String));
     }
+  });
+
+  it.each(["refusal", "max_tokens"])("counts usage when %s has invalid output", async (reason) => {
+    const { ai, log } = provider(fakeClient('{"answer":', reason).client);
+    expect(await ai.structured(request)).toBeNull();
+    expect(log.warn).toHaveBeenCalledWith(expect.objectContaining({ outcome: reason === "refusal" ? "refused" : "truncated", totalTokens: 6 }), expect.any(String));
+  });
+
+  it("does not expose provider errors, credentials, or prompts in logs", async () => {
+    const fetch = vi.fn(async () => new Response(JSON.stringify({ error: { type: "authentication_error", message: "private-prompt secret-key" } }), { status: 401, headers: { "content-type": "application/json" } }));
+    const { ai, log } = provider(new Anthropic({ apiKey: "secret-key", maxRetries: 0, fetch }));
+    expect(await ai.structured({ ...request, prompt: "private-prompt" })).toBeNull();
+    expect(log.warn).toHaveBeenCalledWith(expect.objectContaining({ outcome: "provider_failure", status: 401 }), expect.any(String));
+    expect(JSON.stringify([log.info.mock.calls, log.warn.mock.calls, log.error.mock.calls])).not.toMatch(/private-prompt|secret-key/);
+  });
+
+  it("counts usage for an unsuccessful completion reason", async () => {
+    const { ai, log } = provider(fakeClient('{"answer":"ok"}', "tool_use").client);
+    expect(await ai.structured(request)).toBeNull();
+    expect(log.warn).toHaveBeenCalledWith(expect.objectContaining({ outcome: "incomplete", totalTokens: 6 }), expect.any(String));
   });
 });

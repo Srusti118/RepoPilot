@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { AiProvider } from "../ai/client.js";
+import type { RepoRef } from "../github/types.js";
 import { UNTRUSTED_INPUT_RULES, clip, fence } from "../ai/prompts.js";
 import type { SourceFile } from "../github/repo-context.js";
 import type { IssueInput, IssueTriage } from "./triage.js";
@@ -51,7 +52,7 @@ export interface DeveloperModeInput {
   rankedPaths: string[];
 }
 
-export async function analyzeForDeveloper(ai: AiProvider, input: DeveloperModeInput): Promise<DeveloperMode> {
+export async function analyzeForDeveloper(ai: AiProvider, input: DeveloperModeInput, repo: RepoRef): Promise<DeveloperMode> {
   const prompt = [
     fence("issue_title", input.issue.title),
     fence("issue_body", clip(input.issue.body || "(empty)", 20_000)),
@@ -62,6 +63,7 @@ export async function analyzeForDeveloper(ai: AiProvider, input: DeveloperModeIn
   ].join("\n\n");
 
   const result = await ai.structured({
+    repo, task: "developer-mode",
     schema: DeveloperModeSchema,
     system: SYSTEM,
     prompt,

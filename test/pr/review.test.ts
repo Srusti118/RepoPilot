@@ -19,7 +19,7 @@ describe("reviewPullRequest", () => {
   ];
 
   it("falls back to static checks and skips ignored files without AI", async () => {
-    const result = await reviewPullRequest(disabledAi, { title: "Fix total", body: "", files, linkedIssues: [], config: DEFAULT_CONFIG.review });
+    const result = await reviewPullRequest(disabledAi, { title: "Fix total", body: "", files, linkedIssues: [], config: DEFAULT_CONFIG.review }, { owner: "acme", repo: "shop" });
     expect(result.source).toBe("heuristic");
     expect(result.inline).toHaveLength(2);
     expect(result.skippedFiles).toEqual(["package-lock.json"]);
@@ -42,7 +42,7 @@ describe("reviewPullRequest", () => {
         } as never;
       },
     };
-    const result = await reviewPullRequest(fakeAi, { title: "Fix total", body: "", files, linkedIssues: [], config: DEFAULT_CONFIG.review });
+    const result = await reviewPullRequest(fakeAi, { title: "Fix total", body: "", files, linkedIssues: [], config: DEFAULT_CONFIG.review }, { owner: "acme", repo: "shop" });
     expect(result.source).toBe("ai");
     expect(result.inline.map((f) => f.line)).toEqual([11, 13, 12]);
     expect(result.general.map((f) => f.line)).toEqual([99]);

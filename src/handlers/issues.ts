@@ -41,7 +41,7 @@ export async function analyzeIssue(ctx: IssueContext, issue: IssueData, options:
   }
 
   const input = { title: issue.title, body: issue.body ?? "", labels: issue.labels };
-  const triage = await triageIssue(ai, input);
+  const triage = await triageIssue(ai, input, repo);
 
   let dev: DeveloperMode | null = null;
   let candidatePaths: string[] = [];
@@ -49,7 +49,7 @@ export async function analyzeIssue(ctx: IssueContext, issue: IssueData, options:
     const filePaths = await listSourceFiles(octokit, repo, ctx.defaultBranch);
     const rankedPaths = rankPaths(filePaths, `${issue.title}\n${issue.body ?? ""}`, triage.keywords);
     const files = ai.enabled ? await fetchFiles(octokit, repo, ctx.defaultBranch, rankedPaths) : [];
-    dev = await analyzeForDeveloper(ai, { issue: input, triage, filePaths, files, rankedPaths });
+    dev = await analyzeForDeveloper(ai, { issue: input, triage, filePaths, files, rankedPaths }, repo);
     candidatePaths = dev.affectedFiles.map((f) => f.path);
     if (candidatePaths.length === 0) candidatePaths = rankedPaths.slice(0, 5);
   }
