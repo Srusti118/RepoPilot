@@ -130,7 +130,12 @@ export function renderReviewBody(result: ReviewResult, blocking: Finding[]): str
   }
   if (result.testGaps.length) parts.push("### 🧪 Test gaps", bullets(result.testGaps));
   if (result.skippedFiles.length) {
-    parts.push(`<details><summary>Files not reviewed (${result.skippedFiles.length})</summary>\n\n${bullets(result.skippedFiles.map((f) => `\`${f}\``))}\n</details>`);
+    parts.push(
+      `<details><summary>Files not reviewed by AI (${result.skippedFiles.length})</summary>`,
+      "Files over the diff budget received static checks only. Ignored files and files without a patch were skipped.",
+      bullets(result.skippedFiles.map((f) => `\`${f}\``)),
+      "</details>",
+    );
   }
   parts.push("<sub>RepoPilot comments only — it never approves or merges. A maintainer makes the final call.</sub>", FOOTER);
   return parts.join("\n\n");
