@@ -35,6 +35,16 @@ describe("helpers", () => {
     expect(missingTests([{ filename: "README.md", status: "modified", additions: 1, deletions: 0 }])).toBe(false);
   });
 
+  it("recognises test files in other languages", () => {
+    const changed = (filename: string) => ({ filename, status: "modified", additions: 1, deletions: 0 });
+    for (const test of ["a_test.go", "test_app.py", "app_test.py", "user_spec.rb", "user_test.rb", "UserTest.java", "UserTests.kt", "spec/user.rb"]) {
+      expect(missingTests([changed("src/a.ts"), changed(test)]), test).toBe(false);
+    }
+    for (const source of ["latest.py", "contest.go", "src/inspect.rb"]) {
+      expect(missingTests([changed(source)]), source).toBe(true);
+    }
+  });
+
   it("compares severities against a threshold", () => {
     expect(severityAtLeast("critical", "high")).toBe(true);
     expect(severityAtLeast("medium", "high")).toBe(false);

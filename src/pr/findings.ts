@@ -43,7 +43,7 @@ interface Rule {
   body: string;
 }
 
-const TEST_FILE = /(\.(test|spec)\.|__tests__\/|(^|\/)tests?\/)/;
+const TEST_FILE = /(\.(test|spec)\.|__tests__\/|(^|\/)(tests?|spec)\/|_test\.(go|py|rb)$|_spec\.rb$|(^|\/)test_[^/]*\.py$|Tests?\.(java|kt)$)/;
 
 const RULES: Rule[] = [
   {
