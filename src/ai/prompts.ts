@@ -15,9 +15,21 @@ export function fence(tag: string, content: string, attrs: Record<string, string
   return `<${tag}${attrText}>\n${safe}\n</${tag}>`;
 }
 
-/** Trim long text to a character budget, keeping head and tail. */
+/** Clip to the budget, keeping both ends if the omission note fits between them. */
 export function clip(text: string, maxChars: number): string {
   if (text.length <= maxChars) return text;
-  const half = Math.floor((maxChars - 40) / 2);
-  return `${text.slice(0, half)}\n\n… [${text.length - 2 * half} characters omitted] …\n\n${text.slice(-half)}`;
+  if (maxChars <= 0) return "";
+
+  // Reserving space for the note can add a digit to the omitted count.
+  let note = "";
+  let keep: number;
+  do {
+    keep = Math.floor(maxChars - note.length);
+    if (keep < 2) return text.slice(0, maxChars);
+    note = `\n\n… [${text.length - keep} characters omitted] …\n\n`;
+  } while (keep + note.length > maxChars);
+
+  const head = Math.ceil(keep / 2);
+  const tail = keep - head;
+  return `${text.slice(0, head)}${note}${text.slice(-tail)}`;
 }
