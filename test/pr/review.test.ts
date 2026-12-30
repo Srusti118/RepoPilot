@@ -26,6 +26,37 @@ describe("reviewPullRequest", () => {
     expect(result.testGaps).toHaveLength(1);
   });
 
+  it("reports over-budget findings inline while keeping ignored files out of static checks", async () => {
+    let prompt = "";
+    const fakeAi: AiProvider = {
+      enabled: true,
+      async structured(request) {
+        prompt = request.prompt;
+        return null;
+      },
+    };
+    const largeLine = "x".repeat(150_001);
+    const result = await reviewPullRequest(fakeAi, {
+      title: "Update scripts",
+      body: "",
+      files: [
+        { filename: "src/large.js", status: "added", additions: 2, deletions: 0, patch: `@@ -0,0 +1,2 @@\n+${largeLine}\n+debugger;` },
+        { filename: "dist/ignored.js", status: "added", additions: 1, deletions: 0, patch: "@@ -0,0 +1 @@\n+debugger;" },
+        { filename: "src/small.js", status: "added", additions: 1, deletions: 0, patch: "@@ -0,0 +1 @@\n+const ok = true;" },
+      ],
+      linkedIssues: [],
+      config: DEFAULT_CONFIG.review,
+    });
+
+    expect(result.inline).toMatchObject([{ path: "src/large.js", line: 2, title: "`debugger` statement" }]);
+    expect(result.general).toEqual([]);
+    expect(result.reviewedFiles).toBe(1);
+    expect(result.skippedFiles).toContain("src/large.js");
+    expect(prompt).toContain("+const ok = true;");
+    expect(prompt).not.toContain(largeLine);
+    expect(prompt).not.toContain("debugger;");
+  });
+
   it("merges AI findings and moves out-of-diff lines to general findings", async () => {
     const fakeAi: AiProvider = {
       enabled: true,

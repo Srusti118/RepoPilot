@@ -53,7 +53,7 @@ export async function reviewPullRequest(ai: AiProvider, input: ReviewInput): Pro
   const reviewable = input.files.filter((f) => !ignore(f.filename) && f.patch);
   const skippedFiles = input.files.filter((f) => !reviewable.includes(f)).map((f) => f.filename);
 
-  // Whole files only: a file whose patch doesn't fit the budget is skipped and listed, never cut mid-hunk.
+  // The budget limits only the AI prompt. Include whole patches, never cut mid-hunk.
   const included: PrFile[] = [];
   let used = 0;
   for (const file of reviewable) {
@@ -66,7 +66,7 @@ export async function reviewPullRequest(ai: AiProvider, input: ReviewInput): Pro
     used += size;
   }
 
-  const mechanical = staticFindings(included);
+  const mechanical = staticFindings(reviewable);
 
   const prompt = [
     fence("pr_title", input.title),
@@ -88,7 +88,7 @@ export async function reviewPullRequest(ai: AiProvider, input: ReviewInput): Pro
     : null;
 
   const all = sortFindings(dedupe([...mechanical, ...(aiReview?.findings ?? [])]));
-  const patches = new Map(included.map((f) => [f.filename, parsePatch(f.patch).commentable]));
+  const patches = new Map(reviewable.map((f) => [f.filename, parsePatch(f.patch).commentable]));
   const inline: Finding[] = [];
   const general: Finding[] = [];
   for (const finding of all) {
