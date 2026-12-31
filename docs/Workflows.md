@@ -16,7 +16,7 @@ sequenceDiagram
   S->>S: fingerprint(name, message, stack)
   S->>G: Search open issues for the fingerprint
   alt Already reported
-    S->>G: Comment "Seen again"
+    S->>G: Update one "Seen again" comment (collected for 30 s)
   else New error
     S->>G: Create an issue with the fingerprint in a hidden marker
   end

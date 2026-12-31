@@ -50,7 +50,11 @@ curl -X POST https://repopilot.example.com/api/errors/acme/shop \
   -d '{"name":"TypeError","message":"items.reduce is not a function","stack":"...","release":"2.4.1","environment":"production"}'
 ```
 
-Errors are grouped by a fingerprint of the name, the message without its ids, numbers and quoted values, and the first stack frame in your own code. A new error returns `201` with `"created": true`, and the issue gets the `automated-report` and `type:bug` labels. A known error with an open issue returns `200` with `"created": false` and adds a comment there.
+Errors are grouped by a fingerprint of the name, the message without its ids, numbers and quoted values, and the first stack frame in your own code. A new error returns `201` with `"created": true`, and the issue gets the `automated-report` and `type:bug` labels. A known error with an open issue returns `200` with `"created": false`.
+
+Repeats are collected for 30 seconds and written into one comment on the issue, which shows the running total, the latest releases and environments, and when the error was last seen.
+
+**Limits of this.** The waiting counts and the list of recently seen issues are held in memory. They are written on `SIGTERM` and `SIGINT`, but a crash or `kill -9` loses up to 30 seconds of counts. With several instances, two of them can still open an issue each for the same new error, and updates to the shared comment can overwrite each other, so totals may be low. Run one instance if the numbers matter.
 
 ## Errors
 

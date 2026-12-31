@@ -5,6 +5,7 @@ import type { ZodType } from "zod";
 import { createAiProvider } from "./ai/client.js";
 import { createApp } from "./app.js";
 import { ErrorReportSchema, FeedbackSchema, createFeedbackIssue, recordErrorReport } from "./intake/intake.js";
+import { flushAll } from "./intake/repeats.js";
 
 const MAX_BODY_BYTES = 64 * 1024;
 
@@ -125,3 +126,13 @@ const port = Number(process.env.PORT ?? 3000);
 server.listen(port, () => {
   probot.log.info(`RepoPilot listening on :${port} (AI ${ai.enabled ? "enabled" : "disabled"})`);
 });
+
+// Repeat counts wait in memory for a short while: write them before exiting.
+for (const signal of ["SIGTERM", "SIGINT"] as const) {
+  process.once(signal, async () => {
+    server.close();
+    // Don't hang on a slow GitHub: hosts kill the process soon after the signal anyway.
+    await Promise.race([flushAll(), new Promise((resolve) => setTimeout(resolve, 8000))]);
+    process.exit(0);
+  });
+}

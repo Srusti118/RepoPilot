@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { ensureLabels, labelSpec } from "../github/comments.js";
 import type { Octokit, RepoRef } from "../github/types.js";
+import { addRepeat, recall, remember, serialize } from "./repeats.js";
 
 /**
  * Entry points of the workflow that don't start on GitHub: feedback from end
@@ -85,41 +86,53 @@ export async function recordErrorReport(
   report: ErrorReport,
 ): Promise<{ number: number; url: string; created: boolean }> {
   const fp = fingerprint(report);
-  const marker = `repopilot-fingerprint:${fp}`;
-  const { data: search } = await octokit.rest.search.issuesAndPullRequests({
-    q: `repo:${repo.owner}/${repo.repo} is:issue is:open in:body "${marker}"`,
-    per_page: 1,
+  const key = `${repo.owner}/${repo.repo}#${fp}`.toLowerCase();
+  // One report of an error at a time, or a burst would open an issue each.
+  return serialize(key, async () => {
+    const marker = `repopilot-fingerprint:${fp}`;
+    let existing = recall(key);
+    if (!existing) {
+      const { data: search } = await octokit.rest.search.issuesAndPullRequests({
+        q: `repo:${repo.owner}/${repo.repo} is:issue is:open in:body "${marker}"`,
+        per_page: 1,
+      });
+      const found = search.items[0];
+      if (found) {
+        existing = { number: found.number, url: found.html_url };
+        remember(key, existing);
+      }
+    }
+
+    if (existing) {
+      addRepeat(key, { octokit, repo, issueNumber: existing.number, marker: `<!-- repopilot-occurrences:${fp} -->` }, report);
+      return { number: existing.number, url: existing.url, created: false };
+    }
+
+    const occurrence = [
+      `**${report.count}** occurrence${report.count === 1 ? "" : "s"}`,
+      report.release && `release \`${report.release}\``,
+      report.environment && `env \`${report.environment}\``,
+      report.url && `at ${report.url}`,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+
+    const body = [
+      "_Reported automatically by the application's error handler._",
+      `### Error\n\`\`\`\n${report.name}: ${report.message}\n\`\`\``,
+      report.stack ? `### Stack trace\n\`\`\`\n${report.stack}\n\`\`\`` : "",
+      `### First seen\n${occurrence}`,
+      `<!-- ${marker} -->\n<!-- repopilot-first-count:${report.count} -->`,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+
+    await ensureLabels(octokit, repo, [{ ...labelSpec(AUTOMATED_LABEL), color: "5319e7" }, labelSpec("type:bug")]);
+    const title = `${report.name}: ${report.message}`.slice(0, 180);
+    const { data } = await octokit.rest.issues.create({ ...repo, title, body, labels: [AUTOMATED_LABEL, "type:bug"] });
+    remember(key, { number: data.number, url: data.html_url });
+    return { number: data.number, url: data.html_url, created: true };
   });
-  const existing = search.items[0];
-
-  const occurrence = [
-    `**${report.count}** occurrence${report.count === 1 ? "" : "s"}`,
-    report.release && `release \`${report.release}\``,
-    report.environment && `env \`${report.environment}\``,
-    report.url && `at ${report.url}`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
-  if (existing) {
-    await octokit.rest.issues.createComment({ ...repo, issue_number: existing.number, body: `🔁 Seen again: ${occurrence}` });
-    return { number: existing.number, url: existing.html_url, created: false };
-  }
-
-  const body = [
-    "_Reported automatically by the application's error handler._",
-    `### Error\n\`\`\`\n${report.name}: ${report.message}\n\`\`\``,
-    report.stack ? `### Stack trace\n\`\`\`\n${report.stack}\n\`\`\`` : "",
-    `### First seen\n${occurrence}`,
-    `<!-- ${marker} -->`,
-  ]
-    .filter(Boolean)
-    .join("\n\n");
-
-  await ensureLabels(octokit, repo, [{ ...labelSpec(AUTOMATED_LABEL), color: "5319e7" }, labelSpec("type:bug")]);
-  const title = `${report.name}: ${report.message}`.slice(0, 180);
-  const { data } = await octokit.rest.issues.create({ ...repo, title, body, labels: [AUTOMATED_LABEL, "type:bug"] });
-  return { number: data.number, url: data.html_url, created: true };
 }
 
 function cell(text: string): string {
