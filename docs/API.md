@@ -5,6 +5,7 @@
 | `GET /health` | Returns `{"ok":true,"ai":true}`; `ai` says whether AI analysis is on |
 | `POST /api/feedback/:owner/:repo` | Turn user feedback into an issue |
 | `POST /api/errors/:owner/:repo` | Turn a runtime error into an issue, or count it on the existing one |
+| `POST /api/sentry/:owner/:repo` | Turn a Sentry issue alert into an issue. Signed by Sentry, not by the intake token |
 | `POST /api/github/webhooks` | GitHub's webhooks, verified with `WEBHOOK_SECRET` |
 
 ## Authentication
@@ -51,6 +52,21 @@ curl -X POST https://repopilot.example.com/api/errors/acme/shop \
 ```
 
 Errors are grouped by a fingerprint of the name, the message without its ids, numbers and quoted values, and the first stack frame in your own code. A new error returns `201` with `"created": true`, and the issue gets the `automated-report` and `type:bug` labels. A known error with an open issue returns `200` with `"created": false` and adds a comment there.
+
+## `POST /api/sentry/:owner/:repo`
+
+Turns [Sentry issue alerts](https://docs.sentry.io/organization/integrations/integration-platform/) into issues, grouped the same way as `/api/errors`.
+
+1. In Sentry, create an **internal integration** and turn on its **Alert Rule Action**.
+2. Set its webhook URL to `https://your-repopilot.example.com/api/sentry/OWNER/REPO`.
+3. Put the integration's **client secret** in `REPOPILOT_SENTRY_SECRET`.
+4. Add the integration as an action of an issue alert rule.
+
+Every request is checked against its `Sentry-Hook-Signature` header; a missing or wrong one gets `401`. Only `event_alert` requests create anything; other kinds get `202` and are ignored. `REPOPILOT_INTAKE_REPOS` applies here too.
+
+The issue gets the error type, message, your own code's stack frames, release, environment and a link to the event in Sentry. User, request, breadcrumb, tag and local-variable data are never read, and emails, IP addresses, tokens and URL query strings are removed from messages. That removal is pattern-based, so it cannot catch a name or other free text inside an error message.
+
+The 64 KB body limit applies. A very large event is refused with `400` and creates nothing.
 
 ## Errors
 
