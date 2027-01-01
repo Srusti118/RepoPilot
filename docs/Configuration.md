@@ -12,7 +12,7 @@ Set these where RepoPilot runs. [`.env.example`](../.env.example) has them all.
 | `WEBHOOK_PROXY_URL` | Your smee.io channel. Used by `npm run setup`; for `npm start` and `npm run dev`, run the [forwarder](Setup.md#receiving-webhooks-on-your-machine) |
 | `ANTHROPIC_API_KEY` | Turns on AI analysis |
 | `REPOPILOT_MODEL` | Claude model. The default is `DEFAULT_MODEL` in `src/ai/client.ts` |
-| `REPOPILOT_AI` | `off` forces heuristics-only mode even with a key |
+| `REPOPILOT_AI` | `off`, `false`, `0`, or `no` disable AI. `on`, `true`, `1`, or `yes` allow AI with credentials. Values are case-insensitive and trimmed. Unknown values trigger a warning and retain default behaviour. |
 | `REPOPILOT_INTAKE_TOKEN` | Bearer token for the [intake endpoints](API.md). Unset means intake is off |
 | `REPOPILOT_INTAKE_REPOS` | Comma-separated `owner/repo` list that intake accepts. Unset means every repository the App is installed on |
 | `PORT` | Default `3000` |

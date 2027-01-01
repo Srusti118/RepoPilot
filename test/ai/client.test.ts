@@ -53,3 +53,49 @@ describe("ClaudeProvider", () => {
     }
   });
 });
+
+import { createAiProvider, disabledAi } from "../../src/ai/client.js";
+
+describe("createAiProvider", () => {
+  it.each(["off", "OFF", "false", "FALSE", "0", "no", " NO "])(
+    "disables AI when REPOPILOT_AI is %s",
+    (value) => {
+      const log = { warn: vi.fn(), error: vi.fn() };
+
+      const ai = createAiProvider(log, {
+        REPOPILOT_AI: value,
+        ANTHROPIC_API_KEY: "test-key",
+      });
+
+      expect(ai).toBe(disabledAi);
+      expect(log.warn).not.toHaveBeenCalled();
+    },
+  );
+});
+
+describe("REPOPILOT_AI configuration", () => {
+  it.each(["on", "TRUE", "1", " yes ", "", undefined])(
+    "allows AI with credentials for %s",
+    (value) => {
+      const log = { warn: vi.fn(), error: vi.fn() };
+      const ai = createAiProvider(log, {
+        REPOPILOT_AI: value,
+        ANTHROPIC_API_KEY: "test-key",
+      });
+
+      expect(ai.enabled).toBe(true);
+      expect(log.warn).not.toHaveBeenCalled();
+    },
+  );
+
+  it("warns for an unknown AI setting", () => {
+    const log = { warn: vi.fn(), error: vi.fn() };
+    const ai = createAiProvider(log, {
+      REPOPILOT_AI: "invalid",
+      ANTHROPIC_API_KEY: "test-key",
+    });
+
+    expect(ai.enabled).toBe(true);
+    expect(log.warn).toHaveBeenCalledOnce();
+  });
+});
