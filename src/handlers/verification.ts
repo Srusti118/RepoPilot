@@ -71,6 +71,24 @@ export async function verifyDeployment(ctx: VerifyContext, prs: MergedPr[], targ
   });
   const extra = prs.length > 1 ? `\n\nOther PRs in this deployment: ${prs.slice(1).map((p) => `#${p.number}`).join(", ")}` : "";
   await ensureLabels(octokit, repo, [labelSpec("repopilot:regression"), labelSpec("severity:high")]);
+  // GitHub's issues endpoint also returns pull requests. Match only our leading marker.
+  const marker = MARKERS.regression(primary.number, target);
+  const open = await octokit.paginate(octokit.rest.issues.listForRepo, {
+    ...repo,
+    state: "open",
+    labels: "repopilot:regression",
+    per_page: 100,
+  });
+  const existing = open.find((item) => !item.pull_request && item.body?.startsWith(marker));
+  if (existing) {
+    await octokit.rest.issues.createComment({
+      ...repo,
+      issue_number: existing.number,
+      body: `Verification failed again for #${primary.number} at \`${primary.mergeSha.slice(0, 7)}\`.\n\n${report}${extra}`,
+    });
+    log.warn({ target, issue: existing.number }, "Post-merge regression repeated");
+    return "regression";
+  }
   const { data: issue } = await octokit.rest.issues.create({
     ...repo,
     title,
