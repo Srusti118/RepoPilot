@@ -10,6 +10,36 @@ describe("linkedIssueNumbers", () => {
     expect(linkedIssueNumbers("Fixes #12, closes #3 and resolves: #4. See #99.")).toEqual([12, 3, 4]);
     expect(linkedIssueNumbers(null)).toEqual([]);
   });
+
+  it("ignores PR template comments without losing visible links", () => {
+    expect(linkedIssueNumbers("<!-- e.g. Closes #123 -->")).toEqual([]);
+    expect(linkedIssueNumbers("Closes #12\n<!-- e.g. Fixes #123\nresolves #9 -->\nFixes #12, resolves #4")).toEqual([12, 4]);
+    expect(linkedIssueNumbers("Closes <!-- example --> #9")).toEqual([]);
+    expect(linkedIssueNumbers("Closes #12\n<!-- Fixes #9")).toEqual([12]);
+  });
+
+  it("ignores fenced blocks with backticks and tildes, including longer fences", () => {
+    expect(linkedIssueNumbers("```md\nFixes #9\n```\nCloses #12")).toEqual([12]);
+    expect(linkedIssueNumbers("  ~~~~md\r\nFixes #9\r\n~~~\r\nCloses #5\r\n~~~~~\r\nCloses #12")).toEqual([12]);
+    expect(linkedIssueNumbers("Closes #12\n```\n<!-- Fixes #9\n```\nResolves #4")).toEqual([12, 4]);
+    expect(linkedIssueNumbers("Closes #12\n~~~\nFixes #9")).toEqual([12]);
+  });
+
+  it("ignores inline code without hiding actual closing references", () => {
+    expect(linkedIssueNumbers("`Fixes #9` and Closes #12")).toEqual([12]);
+    expect(linkedIssueNumbers("``Fixes #9 and `Resolves #5` `` Closes #12")).toEqual([12]);
+    expect(linkedIssueNumbers("```Fixes #9```\nCloses #12")).toEqual([12]);
+    expect(linkedIssueNumbers("`<!-- Fixes #9` Closes #12")).toEqual([12]);
+    expect(linkedIssueNumbers("`Fixes\n#9` Closes #12")).toEqual([12]);
+    expect(linkedIssueNumbers("` unmatched Closes #12")).toEqual([12]);
+    expect(linkedIssueNumbers("\\`literal Closes #12")).toEqual([12]);
+  });
+
+  it("preserves the scope and order of genuine same-repository references", () => {
+    expect(linkedIssueNumbers("Closes owner/repo#3, resolves #4 and Fixes #4. Closing #9.")).toEqual([4]);
+    expect(linkedIssueNumbers("`unmatched\n\nCloses #12\n`Fixes #9`")).toEqual([12]);
+    expect(linkedIssueNumbers("Closes `example` #9. Resolves #4")).toEqual([4]);
+  });
 });
 
 describe("reviewPullRequest", () => {

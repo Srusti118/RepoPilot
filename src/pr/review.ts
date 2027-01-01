@@ -136,10 +136,58 @@ function dedupe(findings: Finding[]): Finding[] {
   });
 }
 
-/** Issue numbers a PR body says it closes: "Fixes #12", "closes owner/repo#3" (same repo only), "resolves #4". */
+// Mask examples rather than deleting them, which could join a closing keyword
+// to an unrelated issue number on the other side of a comment or code span.
+function maskMarkdownExamples(body: string): string {
+  const tokens = /^ {0,3}(`{3,}|~{3,})([^\r\n]*)(?:\r?\n|$)|<!--|`+/gm;
+  let visible = "";
+  let cursor = 0;
+  for (let token = tokens.exec(body); token; token = tokens.exec(body)) {
+    let start = token.index;
+    let end = tokens.lastIndex;
+    const fence = token[1];
+    if (fence && (fence[0] === "~" || !(token[2] ?? "").includes("`"))) {
+      // A closing fence must use the same marker, be at least as long as the
+      // opener, and contain no info string. An open fence runs to the end.
+      const closing = new RegExp(`^ {0,3}${fence[0]}{${fence.length},}[ \t]*\r?$`, "gm");
+      closing.lastIndex = end;
+      const match = closing.exec(body);
+      end = match ? closing.lastIndex : body.length;
+    } else if (token[0] === "<!--") {
+      const close = body.indexOf("-->", end);
+      end = close === -1 ? body.length : close + 3;
+    } else {
+      // A backtick fence candidate with backticks in its info string is
+      // instead ordinary inline Markdown (e.g. ```Fixes #9```).
+      const ticks = fence || token[0];
+      start = fence ? token.index + token[0].indexOf(fence) : start;
+      tokens.lastIndex = start + ticks.length;
+      const after = tokens.lastIndex;
+      let escapes = 0;
+      while (body[start - escapes - 1] === "\\") escapes++;
+      if (escapes % 2) continue; // Escaped backticks are literal text.
+      // Inline spans can cross line breaks, but not a paragraph or new fence.
+      const block = /\r?\n(?:[ \t]*\r?\n| {0,3}(?:`{3,}(?![^\r\n]*`)|~{3,}))/g;
+      block.lastIndex = after;
+      const limit = block.exec(body)?.index ?? body.length;
+      const closing = /`+/g;
+      closing.lastIndex = after;
+      let match = closing.exec(body);
+      while (match && match.index < limit && match[0].length !== ticks.length) match = closing.exec(body);
+      if (!match || match.index >= limit) continue; // Unmatched runs are literal text.
+      end = closing.lastIndex;
+    }
+    visible += body.slice(cursor, start) + "\0";
+    cursor = end;
+    tokens.lastIndex = end;
+  }
+  return visible + body.slice(cursor);
+}
+
+/** Same-repository closing references in visible PR prose: "Fixes #12", "resolves #4". */
 export function linkedIssueNumbers(body: string | null | undefined): number[] {
   if (!body) return [];
   const numbers = new Set<number>();
-  for (const m of body.matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+#(\d+)\b/gi)) numbers.add(Number(m[1]));
+  for (const m of maskMarkdownExamples(body).matchAll(/\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+#(\d+)\b/gi)) numbers.add(Number(m[1]));
   return [...numbers];
 }
