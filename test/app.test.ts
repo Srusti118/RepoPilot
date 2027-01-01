@@ -1,3 +1,4 @@
+import type { Context } from "probot";
 import { beforeEach, describe, expect, it } from "vitest";
 import { fakeGitHub, probotWith } from "./support/github.js";
 
@@ -129,5 +130,102 @@ describe("pull_request.opened", () => {
     expect(gh.calls.some((c) => c.path.endsWith("/dispatches"))).toBe(false);
     const qaCheck = gh.calls.find((c) => c.method === "POST" && c.path.endsWith("/check-runs") && c.body.name === "RepoPilot Adaptive QA");
     expect(qaCheck?.body.status).toBe("queued");
+  });
+});
+
+describe("issue_comment.created", () => {
+  type Payload = Context<"issue_comment.created">["payload"];
+  const issuePath = "/repos/acme/shop/issues/7";
+  const permissionPath = (login: string) => `/repos/acme/shop/collaborators/${login}/permission`;
+
+  async function comment(body: string, login = "reader", onPr = false) {
+    const gh = fakeGitHub({
+      [`GET ${permissionPath("maintainer")}`]: { role_name: "maintain" },
+      [`GET ${permissionPath("reader")}`]: { permission: "read" },
+      // An unlisted login gets the fake API's 404 on permission lookup.
+      "GET /repos/acme/shop/assignees/alice": {},
+      [`POST ${issuePath}/assignees`]: {},
+      "POST /repos/acme/shop/issues/comments/42/reactions": {},
+      [`POST ${issuePath}/comments`]: { id: 1 },
+      [`GET ${issuePath}/comments`]: [],
+      "GET /repos/acme/shop/git/trees/main": { tree: [] },
+      "GET /repos/acme/shop/commits": [],
+      "POST /repos/acme/shop/labels": {},
+      [`POST ${issuePath}/labels`]: [],
+    });
+    const sender = { login, type: login.endsWith("[bot]") ? "Bot" : "User" };
+    const probot = probotWith(gh.fetchImpl as typeof fetch);
+    await probot.receive({
+      id: "comment-42",
+      name: "issue_comment",
+      // Only include the webhook fields used by Probot and this handler.
+      payload: {
+        action: "created",
+        repository,
+        installation: { id: 1 },
+        sender,
+        comment: { id: 42, body, user: sender },
+        issue: {
+          number: 7,
+          title: "Checkout crashes",
+          body: "The cart is empty",
+          user: { login: "reporter" },
+          labels: [],
+          ...(onPr ? { pull_request: { url: "https://api.github.com/repos/acme/shop/pulls/7" } } : {}),
+        },
+      } as unknown as Payload,
+    });
+
+    const writes = gh.calls.filter((c) => c.method !== "GET");
+    const replies = writes.filter((c) => c.path === `${issuePath}/comments`).map((c) => c.body.body);
+    return { calls: gh.calls, writes, replies };
+  }
+
+  it("shows help without checking write access", async () => {
+    const { calls, replies } = await comment("/repopilot help");
+    expect(replies).toEqual([expect.stringContaining("RepoPilot commands")]);
+    expect(calls.some((c) => c.path.endsWith("/permission"))).toBe(false);
+  });
+
+  it("lets a maintainer assign the requested contributor", async () => {
+    const { writes, replies } = await comment("/repopilot assign @alice", "maintainer");
+    expect(writes).toContainEqual({ method: "POST", path: `${issuePath}/assignees`, body: { assignees: ["alice"] } });
+    expect(replies).toEqual(["Assigned @alice."]);
+  });
+
+  it.each(["reader", "lookup-error"])("refuses assignment for %s and only posts a denial", async (login) => {
+    const { calls, writes, replies } = await comment("/repopilot assign @alice", login);
+    expect(calls.some((c) => c.path === permissionPath(login))).toBe(true);
+    expect(writes).toHaveLength(1);
+    expect(replies).toEqual([expect.stringContaining("needs write access")]);
+  });
+
+  it("lets the issue author analyze without a permission lookup", async () => {
+    const { calls, replies } = await comment("/repopilot analyze", "reporter");
+    expect(calls.some((c) => c.path.endsWith("/permission"))).toBe(false);
+    expect(replies).toEqual([expect.stringContaining("RepoPilot Issue Analysis")]);
+  });
+
+  it("does not start analysis for another reader", async () => {
+    const { writes, replies } = await comment("/repopilot analyze");
+    expect(writes).toHaveLength(1);
+    expect(replies).toEqual([expect.stringContaining("needs write access")]);
+  });
+
+  it.each([
+    { command: "review", onPr: false, scope: "pull requests" },
+    { command: "analyze", onPr: true, scope: "issues" },
+  ])("checks the scope of $command before permissions", async ({ command, onPr, scope }) => {
+    const { calls, replies } = await comment(`/repopilot ${command}`, "reader", onPr);
+    expect(replies).toEqual([expect.stringContaining(`only works on ${scope}`)]);
+    expect(calls.some((c) => c.path.endsWith("/permission"))).toBe(false);
+  });
+
+  it.each([
+    ["helper[bot]", "/repopilot help"],
+    ["reader", "Thanks for the update!"],
+  ])("makes no requests for an ignored comment from %s", async (login, body) => {
+    const { calls } = await comment(body, login);
+    expect(calls).toEqual([]);
   });
 });
