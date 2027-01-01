@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Srusti118/RepoPilot/main/schema/repopilot.schema.json
 # RepoPilot configuration — copy to .github/repopilot.yml in your repository.
 # Every key is optional; the values shown are the defaults unless marked "example".
 
