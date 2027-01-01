@@ -13,7 +13,28 @@ describe("heuristic triage", () => {
     expect(t.actualBehavior).toContain("White screen");
     expect(t.source).toBe("heuristic");
   });
+    it("treats unexpected behaviour as actual behaviour", () => {
+    const t = heuristicTriage({
+      title: "Bug report",
+      body: "### Unexpected behaviour\nIt exploded",
+    });
 
+    expect(t.actualBehavior).toBe("It exploded");
+    expect(t.expectedBehavior).toBe("");
+  });
+
+  it.each(["Expected behavior", "Expected behaviour"])(
+    "recognizes the %s heading",
+    (heading) => {
+      const t = heuristicTriage({
+        title: "Bug report",
+        body: `### ${heading}\nIt should work`,
+      });
+
+      expect(t.expectedBehavior).toBe("It should work");
+      expect(t.actualBehavior).toBe("");
+    },
+  );
   it("rates security problems critical", () => {
     expect(heuristicTriage({ title: "Bug: XSS in comment rendering", body: "script tags execute" }).severity).toBe("critical");
   });
