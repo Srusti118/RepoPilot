@@ -24,7 +24,7 @@ export interface ReviewResult {
   /** Findings whose line is outside the diff; reported in the review body. */
   general: Finding[];
   testGaps: string[];
-  addressesLinkedIssue: z.infer<typeof AiReviewSchema>["addressesLinkedIssue"];
+  addressesLinkedIssue: z.infer<typeof AiReviewSchema>["addressesLinkedIssue"] | "not-checked";
   source: "ai" | "heuristic";
   reviewedFiles: number;
   skippedFiles: string[];
@@ -119,7 +119,7 @@ export async function reviewPullRequest(ai: AiProvider, input: ReviewInput): Pro
     inline,
     general,
     testGaps: missingTests(included) ? ["Source files changed but no test files were added or updated."] : [],
-    addressesLinkedIssue: input.linkedIssues.length ? "partially" : "no-linked-issue",
+    addressesLinkedIssue: input.linkedIssues.length ? "not-checked" : "no-linked-issue",
     source: "heuristic",
     reviewedFiles: included.length,
     skippedFiles,

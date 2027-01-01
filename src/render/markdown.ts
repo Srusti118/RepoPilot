@@ -116,7 +116,7 @@ export function renderReviewBody(result: ReviewResult, blocking: Finding[]): str
     result.summary,
     `**Risk:** \`${result.risk}\` · **Findings:** ${countText} · **Files reviewed:** ${result.reviewedFiles}`,
   ];
-  if (result.addressesLinkedIssue !== "no-linked-issue") {
+  if (result.addressesLinkedIssue !== "no-linked-issue" && result.addressesLinkedIssue !== "not-checked") {
     parts.push(`**Addresses linked issue:** ${result.addressesLinkedIssue}`);
   }
   if (blocking.length) {
