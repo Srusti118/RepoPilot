@@ -18,6 +18,7 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 ### Fixed
 - AI pull request reviews now run. The request was too large for a non-streaming call, so every review fell back to static checks.
 - README: intake issues aren't triaged automatically yet, `npm start` doesn't use `WEBHOOK_PROXY_URL`, and the tests need Node.js 22.12 or later.
+- Error reports from Firefox and Safari are grouped by function, like those from Chrome, and a new content hash in a bundle's name no longer opens a new issue. Fingerprints change once with this release: an error that already has an open issue gets one new issue the next time it's reported.
 
 ## [0.1.0]
 

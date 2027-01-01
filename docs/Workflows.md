@@ -23,7 +23,7 @@ sequenceDiagram
   S-->>B: Issue number and URL
 ```
 
-The fingerprint ignores ids, numbers and quoted values in the message, so the same error with different data lands on one issue. Feedback always creates a new issue. Requests and responses are in [API](API.md).
+The fingerprint ignores ids, numbers and quoted values in the message, so the same error with different data lands on one issue. It reads Chrome, Node.js, Firefox and Safari stack traces, and ignores the origin, query string and content hash of a file, so a new release of the same bundle does too. Feedback always creates a new issue. Requests and responses are in [API](API.md).
 
 ## 2. Issue analysis
 
