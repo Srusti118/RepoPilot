@@ -93,7 +93,15 @@ export class ClaudeProvider implements AiProvider {
 
 /** Build the provider from the environment. AI features turn off cleanly if no credentials are present. */
 export function createAiProvider(log: Logger, env: NodeJS.ProcessEnv = process.env): AiProvider {
-  if (env.REPOPILOT_AI === "off") return disabledAi;
+  const mode = (env.REPOPILOT_AI ?? "").trim().toLowerCase();
+
+  if (["off", "false", "0", "no"].includes(mode)) {
+    return disabledAi;
+  }
+
+  if (mode && !["on", "true", "1", "yes"].includes(mode)) {
+    log.warn({}, "Unrecognized REPOPILOT_AI value, using default behaviour");
+  }
   if (!env.ANTHROPIC_API_KEY && !env.ANTHROPIC_AUTH_TOKEN && !env.ANTHROPIC_PROFILE) {
     log.warn({}, "No Anthropic credentials found — AI features disabled, heuristics only");
     return disabledAi;
