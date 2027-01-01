@@ -13,6 +13,7 @@ export const MARKERS = {
   review: "<!-- repopilot:review -->",
   qa: "<!-- repopilot:qa -->",
   verification: "<!-- repopilot:verification -->",
+  regression: (pr: number, target: string) => `<!-- repopilot:regression:${pr}:${encodeURIComponent(target)} -->`,
 } as const;
 
 const SEVERITY_ICON: Record<string, string> = { critical: "🔴", high: "🟠", medium: "🟡", low: "🔵" };
@@ -172,7 +173,7 @@ export function renderVerification(results: HealthResult[], target: string): str
     healthTable(results),
     healthy
       ? "Every health check passed after this change was deployed. Linked issues are marked verified."
-      : "A regression issue has been opened and the configured owners alerted.",
+      : "Failures are tracked in the regression issue for this PR and target.",
     FOOTER,
   ].join("\n\n");
 }
@@ -191,6 +192,7 @@ export function renderRegressionIssue(input: {
   return {
     title: `Regression after #${input.prNumber}: ${failing.map((r) => r.name).join(", ")} failing on ${input.target}`,
     body: [
+      MARKERS.regression(input.prNumber, input.target),
       `## 🚨 Post-merge regression detected`,
       `Health checks failed on **${input.target}** after #${input.prNumber} (_${input.prTitle}_) was merged at \`${input.sha.slice(0, 7)}\`.`,
       healthTable(input.results),
