@@ -131,3 +131,78 @@ describe("pull_request.opened", () => {
     expect(qaCheck?.body.status).toBe("queued");
   });
 });
+
+describe("command feedback", () => {
+  const event = {
+    id: "command",
+    name: "issue_comment" as const,
+    payload: {
+      action: "created", repository, installation: { id: 1 },
+      sender: { login: "alice", type: "User" },
+      comment: { id: 99, body: "/repopilot review", user: { login: "alice" } },
+      issue: { number: 12, pull_request: {}, user: { login: "alice" } },
+    },
+  };
+
+  function setup(fail = false, feedbackFails = false) {
+    const gh = fakeGitHub({
+      "GET /repos/acme/shop/collaborators/alice/permission": { permission: "write" },
+      "GET /repos/acme/shop/pulls/12": {
+        number: 12, title: "Fix cart", body: "", labels: [],
+        head: { sha: "abc123", repo: { full_name: "acme/shop" } },
+      },
+      "GET /repos/acme/shop/pulls/12/files": [],
+      "POST /repos/acme/shop/check-runs": { id: 100 },
+      "PATCH /repos/acme/shop/check-runs/100": {},
+      "GET /repos/acme/shop/issues/12/comments": [],
+      "POST /repos/acme/shop/issues/12/comments": {},
+      "POST /repos/acme/shop/issues/comments/99/reactions": {},
+    });
+    const fetchImpl: typeof fetch = async (input, init) => {
+      const response = await gh.fetchImpl(input, init);
+      const url = new URL(typeof input === "string" || input instanceof URL ? input : input.url);
+      if ((fail && url.pathname.endsWith("/pulls/12")) ||
+          (feedbackFails && init?.method === "POST" && /comments/.test(url.pathname))) {
+        return new Response(JSON.stringify({ message: "SECRET internal failure", details: "private stack" }), {
+          status: 500, headers: { "content-type": "application/json" },
+        });
+      }
+      return response;
+    };
+    return { gh, probot: probotWith(fetchImpl) };
+  }
+
+  it("reacts with rocket on success without an extra status comment", async () => {
+    const { gh, probot } = setup();
+    await probot.receive(event as Parameters<typeof probot.receive>[0]);
+    expect(gh.calls.filter((c) => c.path.endsWith("/reactions")).map((c) => c.body.content)).toEqual(["eyes", "rocket"]);
+    const comments = gh.calls.filter((c) => c.method === "POST" && c.path.endsWith("/comments"));
+    expect(comments).toHaveLength(1);
+    expect(comments[0]?.body.body).toContain("RepoPilot Review");
+  });
+
+  it("posts one safe failure reply, reacts confused and propagates the API error", async () => {
+    const { gh, probot } = setup(true);
+    await expect(probot.receive(event as Parameters<typeof probot.receive>[0])).rejects.toThrow("SECRET internal failure");
+    const comments = gh.calls.filter((c) => c.method === "POST" && c.path.endsWith("/comments"));
+    expect(comments.map((c) => c.body.body)).toEqual(["`/repopilot review` failed. A maintainer can check the app logs."]);
+    expect(gh.calls.filter((c) => c.path.endsWith("/reactions")).map((c) => c.body.content)).toEqual(["eyes", "confused"]);
+  });
+
+  it("preserves the command error and attempts confused even if feedback fails", async () => {
+    const { gh, probot } = setup(true, true);
+    await expect(probot.receive(event as Parameters<typeof probot.receive>[0])).rejects.toThrow("SECRET internal failure");
+    expect(gh.calls.filter((c) => c.path.endsWith("/reactions")).map((c) => c.body.content)).toEqual(["eyes", "confused"]);
+  });
+
+  it("does not fail a successful command when reactions fail", async () => {
+    const { gh, probot } = setup(false, true);
+    // Only fail reactions; the review's existing comment still needs to succeed.
+    const reactionOnly = probotWith((async (input, init) => {
+      const response = await gh.fetchImpl(input, init);
+      return String(input).endsWith("/reactions") ? new Response("{}", { status: 500 }) : response;
+    }) as typeof fetch);
+    await expect(reactionOnly.receive(event as Parameters<typeof probot.receive>[0])).resolves.toBeDefined();
+    expect(gh.calls.filter((c) => c.path.endsWith("/reactions")).map((c) => c.body.content)).toEqual(["eyes", "rocket"]);
+  });
+});

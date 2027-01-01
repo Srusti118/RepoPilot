@@ -133,54 +133,66 @@ export function createApp(ai: AiProvider) {
         .createForIssueComment(context.repo({ comment_id: comment.id, content: "eyes" }))
         .catch(() => undefined);
 
-      switch (command.name) {
-        case "help":
-          await reply(renderHelp());
-          return;
-        case "analyze":
-          await analyzeIssue(
-            ctx,
-            { number: issue.number, title: issue.title, body: issue.body ?? null, labels: labelNames(issue.labels), author: issue.user?.login ?? "" },
-            { force: true },
-          );
-          return;
-        case "assign": {
-          const ok = await assignIfAllowed(ctx, issue.number, command.login);
-          await reply(ok ? `Assigned @${command.login}.` : `@${command.login} can't be assigned in this repository.`);
-          return;
-        }
-        case "review":
-        case "qa":
-        case "verify": {
-          const { data: pr } = await context.octokit.rest.pulls.get(context.repo({ pull_number: issue.number }));
-          if (command.name === "verify") {
-            if (!pr.merged) {
-              await reply("This PR isn't merged yet — nothing to verify.");
-              return;
+      try {
+        switch (command.name) {
+          case "help":
+            await reply(renderHelp());
+            break;
+          case "analyze":
+            await analyzeIssue(
+              ctx,
+              { number: issue.number, title: issue.title, body: issue.body ?? null, labels: labelNames(issue.labels), author: issue.user?.login ?? "" },
+              { force: true },
+            );
+            break;
+          case "assign": {
+            const ok = await assignIfAllowed(ctx, issue.number, command.login);
+            await reply(ok ? `Assigned @${command.login}.` : `@${command.login} can't be assigned in this repository.`);
+            break;
+          }
+          case "review":
+          case "qa":
+          case "verify": {
+            const { data: pr } = await context.octokit.rest.pulls.get(context.repo({ pull_number: issue.number }));
+            if (command.name === "verify") {
+              if (!pr.merged) {
+                await reply("This PR isn't merged yet — nothing to verify.");
+                break;
+              }
+              await verifyDeployment(ctx, [mergedPrFromPayload(pr)], pr.base.ref);
+              break;
             }
-            await verifyDeployment(ctx, [mergedPrFromPayload(pr)], pr.base.ref);
-            return;
+            const prData: PrData = {
+              number: pr.number,
+              title: pr.title,
+              body: pr.body,
+              headSha: pr.head.sha,
+              labels: labelNames(pr.labels),
+              draft: pr.draft ?? false,
+              fromFork: pr.head.repo?.full_name !== repository.full_name,
+            };
+            const files = await listPrFiles(ctx, pr.number);
+            if (command.name === "review") await runReview(ctx, prData, files);
+            else {
+              await runAdaptiveQa(ctx, prData, files, {
+                approvedByMaintainer: true,
+                ...(command.mode ? { requestedMode: command.mode } : {}),
+              });
+            }
+            break;
           }
-          const prData: PrData = {
-            number: pr.number,
-            title: pr.title,
-            body: pr.body,
-            headSha: pr.head.sha,
-            labels: labelNames(pr.labels),
-            draft: pr.draft ?? false,
-            fromFork: pr.head.repo?.full_name !== repository.full_name,
-          };
-          const files = await listPrFiles(ctx, pr.number);
-          if (command.name === "review") await runReview(ctx, prData, files);
-          else {
-            await runAdaptiveQa(ctx, prData, files, {
-              approvedByMaintainer: true,
-              ...(command.mode ? { requestedMode: command.mode } : {}),
-            });
-          }
-          return;
         }
+      } catch (error) {
+        // Feedback is best effort: never replace the command error with a reporting error.
+        await reply(`\`/repopilot ${command.name}\` failed. A maintainer can check the app logs.`).catch(() => undefined);
+        await context.octokit.rest.reactions
+          .createForIssueComment(context.repo({ comment_id: comment.id, content: "confused" }))
+          .catch(() => undefined);
+        throw error;
       }
+      await context.octokit.rest.reactions
+        .createForIssueComment(context.repo({ comment_id: comment.id, content: "rocket" }))
+        .catch(() => undefined);
     });
   };
 }
