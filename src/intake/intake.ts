@@ -108,8 +108,8 @@ export async function recordErrorReport(
 
   const body = [
     "_Reported automatically by the application's error handler._",
-    `### Error\n\`\`\`\n${report.name}: ${report.message}\n\`\`\``,
-    report.stack ? `### Stack trace\n\`\`\`\n${report.stack}\n\`\`\`` : "",
+    `### Error\n${codeBlock(`${report.name}: ${report.message}`)}`,
+    report.stack ? `### Stack trace\n${codeBlock(report.stack)}` : "",
     `### First seen\n${occurrence}`,
     `<!-- ${marker} -->`,
   ]
@@ -120,6 +120,17 @@ export async function recordErrorReport(
   const title = `${report.name}: ${report.message}`.slice(0, 180);
   const { data } = await octokit.rest.issues.create({ ...repo, title, body, labels: [AUTOMATED_LABEL, "type:bug"] });
   return { number: data.number, url: data.html_url, created: true };
+}
+
+export function codeBlock(text: string): string {
+  let length = 3;
+
+  for (const match of text.matchAll(/`+/g)) {
+    length = Math.max(length, match[0].length + 1);
+  }
+
+  const fence = "`".repeat(length);
+  return `${fence}\n${text}\n${fence}`;
 }
 
 function cell(text: string): string {
