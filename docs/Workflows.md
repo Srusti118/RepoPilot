@@ -86,7 +86,7 @@ sequenceDiagram
 Code: `src/handlers/verification.ts`, `src/verify/health.ts`
 
 1. A deployment to one of `verification.environments` succeeds, or a pull request is merged when `verification.trigger` is `merge`.
-2. RepoPilot requests every configured health check once and comments the results on the pull request.
+2. RepoPilot probes configured health checks in parallel, retrying only failures according to `verification.retries` and `verification.retryDelayMs`. It comments the final results and attempt counts on the pull request.
 3. All pass: linked issues get `repopilot:verified` and a comment.
 4. Any fails: it opens a regression issue naming the pull request, and mentions the people in `verification.alert`.
 

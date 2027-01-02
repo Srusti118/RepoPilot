@@ -1,4 +1,4 @@
-import type { RepoPilotConfig } from "../config.js";
+import { DEFAULT_CONFIG, type RepoPilotConfig } from "../config.js";
 
 export type HealthCheck = RepoPilotConfig["verification"]["healthChecks"][number];
 
@@ -8,15 +8,35 @@ export interface HealthResult {
   ok: boolean;
   status?: number;
   durationMs: number;
+  attempts: number;
   problem?: string;
 }
 
-/** Probe each endpoint once, in parallel. `fetchImpl` is injectable for tests. */
-export async function runHealthChecks(checks: HealthCheck[], fetchImpl: typeof fetch = fetch): Promise<HealthResult[]> {
-  return Promise.all(checks.map((check) => probe(check, fetchImpl)));
+type RetryOptions = Pick<RepoPilotConfig["verification"], "retries" | "retryDelayMs">;
+type Wait = (ms: number) => Promise<void>;
+const sleep: Wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Probe endpoints in parallel, retrying only failed checks. */
+export async function runHealthChecks(
+  checks: HealthCheck[],
+  fetchImpl: typeof fetch = fetch,
+  options: RetryOptions = DEFAULT_CONFIG.verification,
+  wait: Wait = sleep,
+): Promise<HealthResult[]> {
+  return Promise.all(checks.map(async (check) => {
+    const started = Date.now();
+    let attempts = 1;
+    let result = await probe(check, fetchImpl);
+    while (!result.ok && attempts <= options.retries) {
+      if (options.retryDelayMs > 0) await wait(options.retryDelayMs);
+      attempts++;
+      result = await probe(check, fetchImpl);
+    }
+    return { ...result, attempts, durationMs: Date.now() - started };
+  }));
 }
 
-async function probe(check: HealthCheck, fetchImpl: typeof fetch): Promise<HealthResult> {
+async function probe(check: HealthCheck, fetchImpl: typeof fetch): Promise<Omit<HealthResult, "attempts">> {
   const started = Date.now();
   const base = { name: check.name, url: check.url };
   try {

@@ -82,6 +82,9 @@ export const RepoPilotConfigSchema = z.object({
 
   verification: z
     .object({
+      /** Extra attempts for a failing health check, after its initial probe. */
+      retries: z.number().int().min(0).max(5).default(2),
+      retryDelayMs: z.number().int().min(0).max(30_000).default(5_000),
       /** Endpoints probed after a merge (or a successful deployment). */
       healthChecks: z
         .array(

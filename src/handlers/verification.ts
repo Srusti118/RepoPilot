@@ -34,7 +34,7 @@ export async function verifyDeployment(ctx: VerifyContext, prs: MergedPr[], targ
     return "skipped";
   }
 
-  const results = await runHealthChecks(checks, ctx.fetchImpl);
+  const results = await runHealthChecks(checks, ctx.fetchImpl, config.verification);
   const healthy = results.every((r) => r.ok);
   const report = renderVerification(results, target);
 

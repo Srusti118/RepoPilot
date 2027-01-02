@@ -22,8 +22,8 @@ describe("renderers", () => {
       target: "production",
       sha: "abcdef1234567",
       results: [
-        { name: "home", url: "https://x", ok: true, status: 200, durationMs: 20 },
-        { name: "checkout", url: "https://x/checkout", ok: false, status: 502, durationMs: 40, problem: "Expected HTTP 200, got 502" },
+        { name: "home", url: "https://x", ok: true, status: 200, durationMs: 20, attempts: 1 },
+        { name: "checkout", url: "https://x/checkout", ok: false, status: 502, durationMs: 40, attempts: 3, problem: "Expected HTTP 200, got 502" },
       ],
       alert: ["@org/oncall"],
     });
@@ -31,5 +31,7 @@ describe("renderers", () => {
     expect(body).toContain("@alice");
     expect(body).toContain("cc @org/oncall");
     expect(body).toContain("abcdef1");
+    expect(body).toContain("| Check | Result | Status | Attempts | Time |");
+    expect(body).toContain("| checkout | ❌ Expected HTTP 200, got 502 | 502 | 3 | 40 ms |");
   });
 });
