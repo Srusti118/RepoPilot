@@ -58,7 +58,7 @@ Error responses are JSON with an `error` field.
 
 | Status | Meaning |
 |---|---|
-| `400` | The body isn't JSON, or is over 64 KB |
+| `400` | The URL can't be parsed, or the body isn't JSON or is over 64 KB |
 | `401` | Missing or wrong token |
 | `403` | The repository isn't in `REPOPILOT_INTAKE_REPOS` |
 | `404` | Unknown path, or RepoPilot isn't installed on that repository |

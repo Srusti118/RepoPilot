@@ -33,7 +33,10 @@ const intakeRepos = new Set(
 
 const server = createServer(async (req, res) => {
   try {
-    const url = new URL(req.url ?? "/", "http://localhost");
+    const target = req.url ?? "/";
+    // A path such as "//" can't be parsed: that's the caller's mistake, not a server error.
+    if (!URL.canParse(target, "http://localhost")) return json(res, 400, { error: "Invalid URL" });
+    const url = new URL(target, "http://localhost");
 
     if (req.method === "GET" && url.pathname === "/health") {
       return json(res, 200, { ok: true, ai: ai.enabled });
