@@ -34,7 +34,9 @@
     "test": "vitest run --dir test",
     "test:watch": "vitest --dir test",
     "test:bot": "node --test .github/bot/test/*.test.cjs",
-    "check": "npm run typecheck && npm test && npm run test:bot && npm run build"
+    "schema": "tsx scripts/schema.ts",
+    "schema:check": "tsx scripts/schema.ts --check",
+    "check": "npm run typecheck && npm run schema:check && npm test && npm run test:bot && npm run build"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
@@ -45,8 +47,11 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/picomatch": "^4.0.3",
+    "ajv": "^8.21.0",
+    "ajv-formats": "^3.0.1",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   }
 }

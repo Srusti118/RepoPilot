@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "features": {
+      "description": "Master switches for each stage of the workflow.",
+      "default": {},
+      "type": "object",
+      "properties": {
+        "triage": {
+          "default": true,
+          "description": "Analyze issues and apply triage labels.",
+          "type": "boolean"
+        },
+        "developerMode": {
+          "default": true,
+          "description": "Run Developer Mode for eligible issues.",
+          "type": "boolean"
+        },
+        "assignment": {
+          "default": true,
+          "description": "Suggest contributors for issues.",
+          "type": "boolean"
+        },
+        "prReview": {
+          "default": true,
+          "description": "Review pull requests.",
+          "type": "boolean"
+        },
+        "adaptiveQa": {
+          "default": true,
+          "description": "Plan and dispatch adaptive QA for pull requests.",
+          "type": "boolean"
+        },
+        "postMergeVerification": {
+          "default": true,
+          "description": "Run health checks after merges or deployments.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "triage": {
+      "description": "Issue triage behavior.",
+      "default": {},
+      "type": "object",
+      "properties": {
+        "onlyWithLabels": {
+          "default": [],
+          "description": "Only triage issues carrying one of these labels; an empty list means all issues.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "applyLabels": {
+          "default": true,
+          "description": "Apply type:* and severity:* labels.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "assignment": {
+      "description": "Contributor suggestion behavior.",
+      "default": {},
+      "type": "object",
+      "properties": {
+        "suggestOnly": {
+          "default": true,
+          "description": "Post a recommendation only; never assign automatically.",
+          "type": "boolean"
+        },
+        "maxSuggestions": {
+          "default": 3,
+          "description": "Maximum contributor suggestions, from 1 to 10.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "exclude": {
+          "default": [],
+          "description": "Logins that should never be suggested, such as bots or emeritus maintainers.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "review": {
+      "description": "Pull request review behavior.",
+      "default": {},
+      "type": "object",
+      "properties": {
+        "ignore": {
+          "default": [
+            "**/*.lock",
+            "**/package-lock.json",
+            "**/pnpm-lock.yaml",
+            "**/dist/**",
+            "**/*.min.*"
+          ],
+          "description": "Globs for files to skip when sending a diff for review.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "maxComments": {
+          "default": 15,
+          "description": "Maximum inline comments per review, from 0 to 50.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50
+        },
+        "blockingSeverity": {
+          "default": "critical",
+          "description": "Findings at or above this severity fail the \"RepoPilot Review\" check.",
+          "type": "string",
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "never"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "qa": {
+      "description": "Adaptive QA behavior.",
+      "default": {},
+      "type": "object",
+      "properties": {
+        "mode": {
+          "default": "auto",
+          "description": "Choose QA automatically from changes, always run relevant suites, or always run all suites.",
+          "type": "string",
+          "enum": [
+            "auto",
+            "targeted",
+            "full"
+          ]
+        },
+        "workflow": {
+          "default": "repopilot-qa.yml",
+          "description": "Workflow file in .github/workflows to dispatch for QA.",
+          "type": "string"
+        },
+        "workflowRef": {
+          "description": "Branch containing the QA workflow; defaults to the repository's default branch.",
+          "type": "string"
+        },
+        "autoRunForForks": {
+          "default": false,
+          "description": "Automatically run QA for fork pull requests, which execute with repository secrets.",
+          "type": "boolean"
+        },
+        "fullQaFileThreshold": {
+          "default": 40,
+          "description": "In auto mode, run full QA when a change touches more than this many files.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "fullQaCategories": {
+          "default": [
+            "dependencies",
+            "database",
+            "infrastructure",
+            "config"
+          ],
+          "description": "Change categories that force full QA in auto mode.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "categories": {
+          "default": {},
+          "description": "Additional file globs grouped by category, merged over built-in defaults.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "suites": {
+          "default": {},
+          "description": "Test suites to run for each category in targeted mode.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "fullSuites": {
+          "default": [
+            "unit",
+            "integration",
+            "api",
+            "e2e",
+            "regression"
+          ],
+          "description": "Test suites that make up a full QA run.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "verification": {
+      "description": "Post-merge verification behavior.",
+      "default": {},
+      "type": "object",
+      "properties": {
+        "healthChecks": {
+          "default": [],
+          "description": "Endpoints to probe after a merge or successful deployment.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Display name for this endpoint."
+              },
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "description": "Endpoint URL to probe."
+              },
+              "expectStatus": {
+                "default": 200,
+                "description": "Expected HTTP status code.",
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "expectBodyContains": {
+                "description": "Optional text that must appear in the response body.",
+                "type": "string"
+              },
+              "timeoutMs": {
+                "default": 10000,
+                "description": "Request timeout in milliseconds, from 100 to 60000.",
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000
+              }
+            },
+            "required": [
+              "name",
+              "url"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "trigger": {
+          "default": "deployment",
+          "description": "Verify immediately on merge or wait for a successful deployment status.",
+          "type": "string",
+          "enum": [
+            "merge",
+            "deployment"
+          ]
+        },
+        "environments": {
+          "default": [
+            "staging",
+            "production"
+          ],
+          "description": "Deployment environments that trigger verification.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "alert": {
+          "default": [],
+          "description": "Logins or teams to mention on a regression alert.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "title": "RepoPilot configuration",
+  "description": "Configuration for .github/repopilot.yml."
+}

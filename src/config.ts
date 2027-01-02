@@ -6,104 +6,131 @@ import { z } from "zod";
  * (or missing) file gives a working setup.
  */
 
-const CategoryGlobs = z.record(z.string(), z.array(z.string()));
+const CategoryGlobs = z
+  .record(z.string(), z.array(z.string()))
+  .describe("Additional file globs grouped by change category.");
 
 export const RepoPilotConfigSchema = z.object({
-  /** Master switches for each stage of the workflow. */
   features: z
     .object({
-      triage: z.boolean().default(true),
-      developerMode: z.boolean().default(true),
-      assignment: z.boolean().default(true),
-      prReview: z.boolean().default(true),
-      adaptiveQa: z.boolean().default(true),
-      postMergeVerification: z.boolean().default(true),
+      triage: z.boolean().default(true).describe("Analyze issues and apply triage labels."),
+      developerMode: z.boolean().default(true).describe("Run Developer Mode for eligible issues."),
+      assignment: z.boolean().default(true).describe("Suggest contributors for issues."),
+      prReview: z.boolean().default(true).describe("Review pull requests."),
+      adaptiveQa: z.boolean().default(true).describe("Plan and dispatch adaptive QA for pull requests."),
+      postMergeVerification: z.boolean().default(true).describe("Run health checks after merges or deployments."),
     })
-    .prefault({}),
+    .prefault({})
+    .describe("Master switches for each stage of the workflow."),
 
   triage: z
     .object({
-      /** Only issues carrying one of these labels are triaged automatically (empty = all issues). */
-      onlyWithLabels: z.array(z.string()).default([]),
-      /** Apply `type:*` and `severity:*` labels. */
-      applyLabels: z.boolean().default(true),
+      onlyWithLabels: z
+        .array(z.string())
+        .default([])
+        .describe("Only triage issues carrying one of these labels; an empty list means all issues."),
+      applyLabels: z.boolean().default(true).describe("Apply type:* and severity:* labels."),
     })
-    .prefault({}),
+    .prefault({})
+    .describe("Issue triage behavior."),
 
   assignment: z
     .object({
-      /** Post a recommendation only; never assign automatically. */
-      suggestOnly: z.boolean().default(true),
-      maxSuggestions: z.number().int().min(1).max(10).default(3),
-      /** Logins that should never be suggested (bots, emeritus maintainers, ...). */
-      exclude: z.array(z.string()).default([]),
+      suggestOnly: z.boolean().default(true).describe("Post a recommendation only; never assign automatically."),
+      maxSuggestions: z.number().int().min(1).max(10).default(3).describe("Maximum contributor suggestions, from 1 to 10."),
+      exclude: z
+        .array(z.string())
+        .default([])
+        .describe("Logins that should never be suggested, such as bots or emeritus maintainers."),
     })
-    .prefault({}),
+    .prefault({})
+    .describe("Contributor suggestion behavior."),
 
   review: z
     .object({
-      /** Skip files matching these globs when sending the diff for review. */
       ignore: z
         .array(z.string())
-        .default(["**/*.lock", "**/package-lock.json", "**/pnpm-lock.yaml", "**/dist/**", "**/*.min.*"]),
-      /** Maximum number of inline comments per review. */
-      maxComments: z.number().int().min(0).max(50).default(15),
-      /** Findings at or above this severity make the "RepoPilot Review" check fail. */
-      blockingSeverity: z.enum(["critical", "high", "medium", "low", "never"]).default("critical"),
+        .default(["**/*.lock", "**/package-lock.json", "**/pnpm-lock.yaml", "**/dist/**", "**/*.min.*"])
+        .describe("Globs for files to skip when sending a diff for review."),
+      maxComments: z.number().int().min(0).max(50).default(15).describe("Maximum inline comments per review, from 0 to 50."),
+      blockingSeverity: z
+        .enum(["critical", "high", "medium", "low", "never"])
+        .default("critical")
+        .describe('Findings at or above this severity fail the "RepoPilot Review" check.'),
     })
-    .prefault({}),
+    .prefault({})
+    .describe("Pull request review behavior."),
 
   qa: z
     .object({
-      /**
-       * auto     – RepoPilot picks targeted or full QA from the change set.
-       * targeted – always run only the suites relevant to the change.
-       * full     – always run every suite.
-       */
-      mode: z.enum(["auto", "targeted", "full"]).default("auto"),
-      /** Workflow file (in .github/workflows) that RepoPilot dispatches to run QA. */
-      workflow: z.string().default("repopilot-qa.yml"),
-      /** Branch that holds the QA workflow definition. Defaults to the repository's default branch. */
-      workflowRef: z.string().optional(),
-      /** Dispatch QA automatically for pull requests from forks (off by default: fork code would run with repo secrets). */
-      autoRunForForks: z.boolean().default(false),
-      /** A change set touching more files than this always gets full QA in auto mode. */
-      fullQaFileThreshold: z.number().int().min(1).default(40),
-      /** Change categories that force full QA in auto mode. */
-      fullQaCategories: z.array(z.string()).default(["dependencies", "database", "infrastructure", "config"]),
-      /** Globs that place a changed file into a category. Merged over the built-in defaults. */
-      categories: CategoryGlobs.default({}),
-      /** Test suites to run for each category in targeted mode. */
-      suites: z.record(z.string(), z.array(z.string())).default({}),
-      /** Suites that make up a full QA run. */
-      fullSuites: z.array(z.string()).default(["unit", "integration", "api", "e2e", "regression"]),
+      mode: z
+        .enum(["auto", "targeted", "full"])
+        .default("auto")
+        .describe("Choose QA automatically from changes, always run relevant suites, or always run all suites."),
+      workflow: z.string().default("repopilot-qa.yml").describe("Workflow file in .github/workflows to dispatch for QA."),
+      workflowRef: z
+        .string()
+        .optional()
+        .describe("Branch containing the QA workflow; defaults to the repository's default branch."),
+      autoRunForForks: z
+        .boolean()
+        .default(false)
+        .describe("Automatically run QA for fork pull requests, which execute with repository secrets."),
+      fullQaFileThreshold: z
+        .number()
+        .int()
+        .min(1)
+        .default(40)
+        .describe("In auto mode, run full QA when a change touches more than this many files."),
+      fullQaCategories: z
+        .array(z.string())
+        .default(["dependencies", "database", "infrastructure", "config"])
+        .describe("Change categories that force full QA in auto mode."),
+      categories: CategoryGlobs.default({}).describe("Additional file globs grouped by category, merged over built-in defaults."),
+      suites: z
+        .record(z.string(), z.array(z.string()))
+        .default({})
+        .describe("Test suites to run for each category in targeted mode."),
+      fullSuites: z
+        .array(z.string())
+        .default(["unit", "integration", "api", "e2e", "regression"])
+        .describe("Test suites that make up a full QA run."),
     })
-    .prefault({}),
+    .prefault({})
+    .describe("Adaptive QA behavior."),
 
   verification: z
     .object({
-      /** Endpoints probed after a merge (or a successful deployment). */
       healthChecks: z
         .array(
           z.object({
-            name: z.string(),
-            url: z.url(),
-            expectStatus: z.number().int().default(200),
-            expectBodyContains: z.string().optional(),
-            timeoutMs: z.number().int().min(100).max(60_000).default(10_000),
+            name: z.string().describe("Display name for this endpoint."),
+            url: z.url().describe("Endpoint URL to probe."),
+            expectStatus: z.number().int().default(200).describe("Expected HTTP status code."),
+            expectBodyContains: z.string().optional().describe("Optional text that must appear in the response body."),
+            timeoutMs: z
+              .number()
+              .int()
+              .min(100)
+              .max(60_000)
+              .default(10_000)
+              .describe("Request timeout in milliseconds, from 100 to 60000."),
           }),
         )
-        .default([]),
-      /**
-       * merge      – verify as soon as the PR is merged.
-       * deployment – wait for a successful `deployment_status` for one of `environments`.
-       */
-      trigger: z.enum(["merge", "deployment"]).default("deployment"),
-      environments: z.array(z.string()).default(["staging", "production"]),
-      /** Logins or teams (@org/team) mentioned on a regression alert. */
-      alert: z.array(z.string()).default([]),
+        .default([])
+        .describe("Endpoints to probe after a merge or successful deployment."),
+      trigger: z
+        .enum(["merge", "deployment"])
+        .default("deployment")
+        .describe("Verify immediately on merge or wait for a successful deployment status."),
+      environments: z
+        .array(z.string())
+        .default(["staging", "production"])
+        .describe("Deployment environments that trigger verification."),
+      alert: z.array(z.string()).default([]).describe("Logins or teams to mention on a regression alert."),
     })
-    .prefault({}),
+    .prefault({})
+    .describe("Post-merge verification behavior."),
 });
 
 export type RepoPilotConfig = z.infer<typeof RepoPilotConfigSchema>;
