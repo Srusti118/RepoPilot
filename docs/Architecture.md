@@ -1,6 +1,6 @@
 # Architecture
 
-RepoPilot is one stateless Node.js process: a [Probot](https://probot.github.io) app plus a small HTTP server for intake. There is no database.
+RepoPilot is one stateless Node.js process: a [Probot](https://probot.github.io) app plus a small HTTP server for intake. There is no database. The HTTP handler can be tested without a GitHub App. On SIGTERM or SIGINT the server stops accepting connections and drains active requests, with a ten-second shutdown deadline.
 
 ```mermaid
 flowchart LR
@@ -45,7 +45,8 @@ src/
   render/        Markdown for comments, checks and issues
   config.ts      schema for .github/repopilot.yml
   app.ts         event wiring
-  server.ts      HTTP server: webhooks, intake, /health
+  server.ts      Environment, Probot setup and HTTP server startup
+  http.ts        Request handler: webhooks, intake, /health and graceful shutdown
   probot-entry.ts  entry point for `npm run setup`
 ```
 
