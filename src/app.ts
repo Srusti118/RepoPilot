@@ -5,7 +5,7 @@ import { COMMANDS, parseCommand, renderHelp } from "./handlers/commands.js";
 import { analyzeIssue, assignIfAllowed, type IssueData } from "./handlers/issues.js";
 import { listPrFiles, processPullRequest, runAdaptiveQa, runReview, type PrData } from "./handlers/pull-requests.js";
 import { handleQaRunCompleted } from "./handlers/qa-results.js";
-import { mergedPrsForCommit, verifyDeployment, type MergedPr } from "./handlers/verification.js";
+import { mergedPrsForDeployment, verifyDeployment, type MergedPr } from "./handlers/verification.js";
 
 type AnyContext = Context<"issues" | "pull_request" | "issue_comment" | "workflow_run" | "deployment_status">;
 
@@ -84,7 +84,12 @@ export function createApp(ai: AiProvider) {
       const ctx = await baseContext(context, ai);
       const { verification } = ctx.config;
       if (verification.trigger !== "deployment" || !verification.environments.includes(deployment.environment)) return;
-      const prs = await mergedPrsForCommit(ctx.octokit, ctx.repo, deployment.sha);
+      const prs = await mergedPrsForDeployment(
+        ctx.octokit,
+        ctx.repo,
+        { id: deployment.id, environment: deployment.environment, sha: deployment.sha },
+        ctx.log,
+      );
       await verifyDeployment(ctx, prs, deployment.environment);
     });
 
