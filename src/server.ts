@@ -20,7 +20,7 @@ if (!process.env.APP_ID) {
 }
 
 const probot = createProbot();
-const ai = createAiProvider(probot.log);
+const ai = createAiProvider(console);
 const webhooks = await createNodeMiddleware(createApp(ai), { probot, webhooksPath: "/api/github/webhooks" });
 
 const intakeToken = process.env.REPOPILOT_INTAKE_TOKEN ?? "";
