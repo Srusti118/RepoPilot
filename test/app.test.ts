@@ -131,3 +131,31 @@ describe("pull_request.opened", () => {
     expect(qaCheck?.body.status).toBe("queued");
   });
 });
+
+describe("deployment_status.created", () => {
+  // With no config file the environments are the default ["staging", "production"].
+  async function deploy(environment: string) {
+    const gh = fakeGitHub({ "GET /repos/acme/shop/commits/abc1234/pulls": [] });
+    await probotWith(gh.fetchImpl as typeof fetch).receive({
+      id: "4",
+      name: "deployment_status",
+      payload: {
+        action: "created",
+        repository,
+        installation: { id: 1 },
+        sender: { login: "deployer", type: "User" },
+        deployment_status: { state: "success" },
+        deployment: { environment, sha: "abc1234" },
+      } as any,
+    });
+    return gh.calls.some((c) => c.path === "/repos/acme/shop/commits/abc1234/pulls");
+  }
+
+  it.each(["production", "Production", "PRODUCTION"])("looks for merged PRs after a %s deployment", async (environment) => {
+    expect(await deploy(environment)).toBe(true);
+  });
+
+  it("ignores an environment that isn't listed", async () => {
+    expect(await deploy("Preview")).toBe(false);
+  });
+});
