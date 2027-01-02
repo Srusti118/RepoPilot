@@ -10,6 +10,7 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 - Contributor bot: `/assign` and `/unassign` on issues, assignment reminders, stale pull requests and area labels.
 - A 30-second demo video in the README.
 - `npm run check`, which runs the same checks as CI.
+- `/health` reports the running version, and post-merge health checks send it in their user agent.
 
 ### Changed
 - Tests are split into one file per module, in the same layout as `src/`.

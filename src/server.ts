@@ -5,6 +5,7 @@ import type { ZodType } from "zod";
 import { createAiProvider } from "./ai/client.js";
 import { createApp } from "./app.js";
 import { ErrorReportSchema, FeedbackSchema, createFeedbackIssue, recordErrorReport } from "./intake/intake.js";
+import { VERSION } from "./version.js";
 
 const MAX_BODY_BYTES = 64 * 1024;
 
@@ -36,7 +37,7 @@ const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
 
     if (req.method === "GET" && url.pathname === "/health") {
-      return json(res, 200, { ok: true, ai: ai.enabled });
+      return json(res, 200, { ok: true, ai: ai.enabled, version: VERSION });
     }
 
     const intake = url.pathname.match(/^\/api\/(feedback|errors)\/([\w.-]+)\/([\w.-]+)$/);

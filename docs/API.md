@@ -2,7 +2,7 @@
 
 | Method and path | Purpose |
 |---|---|
-| `GET /health` | Returns `{"ok":true,"ai":true}`; `ai` says whether AI analysis is on |
+| `GET /health` | Returns `{"ok":true,"ai":true,"version":"0.1.0"}`; `ai` says whether AI analysis is on, `version` is the running release |
 | `POST /api/feedback/:owner/:repo` | Turn user feedback into an issue |
 | `POST /api/errors/:owner/:repo` | Turn a runtime error into an issue, or count it on the existing one |
 | `POST /api/github/webhooks` | GitHub's webhooks, verified with `WEBHOOK_SECRET` |

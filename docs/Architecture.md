@@ -46,6 +46,7 @@ src/
   config.ts      schema for .github/repopilot.yml
   app.ts         event wiring
   server.ts      HTTP server: webhooks, intake, /health
+  version.ts     the running version, read from package.json
   probot-entry.ts  entry point for `npm run setup`
 ```
 
