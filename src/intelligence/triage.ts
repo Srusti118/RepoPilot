@@ -75,6 +75,8 @@ export function heuristicTriage(issue: IssueInput): IssueTriage {
   const type =
     (labels.includes("bug") && "bug") ||
     (labels.includes("enhancement") && "feature") ||
+    (labels.includes("documentation") && "docs") ||
+    (labels.includes("question") && "question") ||
     TYPE_PATTERNS.find(([, re]) => re.test(issue.title))?.[0] ||
     TYPE_PATTERNS.find(([, re]) => re.test(text))?.[0] ||
     "question";
