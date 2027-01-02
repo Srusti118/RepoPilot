@@ -53,7 +53,7 @@ flowchart TD
 | **Contributor suggestions** | After Developer Mode | Ranks people by recent commits to the affected files plus CODEOWNERS. By default it only suggests; it never assigns on its own. |
 | **PR review** | Pull request opened, updated, reopened or marked ready | Posts inline review comments (with suggested changes) and a summary comment with a risk rating. Static checks for secrets, `.only` tests and debug statements run even with AI turned off. Reports the `RepoPilot Review` check. |
 | **Adaptive QA** | After the review | Sorts the changed files into categories (ui, api, database, dependencies…) and picks **targeted** or **full** QA. Then it dispatches your QA workflow with the selected suites and reports the `RepoPilot Adaptive QA` check. If QA fails, it tells the author. |
-| **Post-merge verification** | `deployment_status` (or merge) | Probes your staging/production health checks. If they pass, linked issues get `repopilot:verified`. If they fail, it opens a regression issue and alerts the owners you configured. |
+| **Post-merge verification** | `deployment_status` (or merge) | Probes your staging/production health checks and retries failures (two extra attempts by default, five seconds apart). If they pass, linked issues get `repopilot:verified`. If they still fail, it opens a regression issue and alerts the owners you configured. |
 
 ### Adaptive QA rules (auto mode)
 

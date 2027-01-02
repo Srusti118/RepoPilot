@@ -82,5 +82,9 @@ A `/repopilot qa full` or `targeted` command wins over the `qa:full`, `qa:skip` 
 | `environments` | `staging`, `production` | Deployment environments to verify |
 | `alert` | `[]` | Users or teams mentioned on a regression issue |
 | `healthChecks` | `[]` | What to probe. Verification is skipped while this is empty |
+| `retries` | `2` | Extra attempts per failed check, from 0 to 5 (0 disables retries) |
+| `retryDelayMs` | `5000` | Pause between failed attempts in milliseconds, from 0 to 30000 |
 
 Each health check has a `name` and a `url`, plus optional `expectStatus` (`200`), `expectBodyContains` and `timeoutMs` (`10000`, from 100 to 60000).
+
+Only failing checks are retried. Each attempt has its own timeout; the report shows the final result, attempt count and elapsed time including pauses.

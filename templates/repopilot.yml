@@ -40,6 +40,8 @@ verification:
   trigger: deployment       # deployment (wait for deployment_status) | merge
   environments: [staging, production]
   alert: []                 # example: ["@acme/oncall", "@alice"]
+  retries: 2                # extra attempts after a failure (0–5)
+  retryDelayMs: 5000        # pause between failed attempts (0–30000)
   healthChecks:             # example
     - name: Homepage
       url: https://staging.example.com/

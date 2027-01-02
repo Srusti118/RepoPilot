@@ -209,9 +209,9 @@ export function renderRegressionIssue(input: {
 
 function healthTable(results: HealthResult[]): string {
   return (
-    "| Check | Result | Status | Time |\n|---|---|---|---|\n" +
+    "| Check | Result | Status | Attempts | Time |\n|---|---|---|---|---|\n" +
     results
-      .map((r) => `| ${r.name} | ${r.ok ? "✅ pass" : `❌ ${r.problem ?? "fail"}`} | ${r.status ?? "—"} | ${r.durationMs} ms |`)
+      .map((r) => `| ${r.name} | ${r.ok ? "✅ pass" : `❌ ${r.problem ?? "fail"}`} | ${r.status ?? "—"} | ${r.attempts} | ${r.durationMs} ms |`)
       .join("\n")
   );
 }
