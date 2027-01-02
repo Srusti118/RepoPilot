@@ -14,6 +14,7 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 ### Changed
 - Tests are split into one file per module, in the same layout as `src/`.
 - CI and `.nvmrc` use the same Node.js version (24).
+- CI and `npm run check` run the tests through the new `npm run test:coverage`, which fails if coverage drops below the thresholds in `vitest.config.ts`.
 
 ### Fixed
 - AI pull request reviews now run. The request was too large for a non-streaming call, so every review fell back to static checks.
