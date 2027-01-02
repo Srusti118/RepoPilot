@@ -22,6 +22,12 @@ export interface MergedPr {
   mergeSha: string;
 }
 
+/** Whether `name` is one of the configured environments. Case and surrounding spaces don't matter. */
+export function isListedEnvironment(name: string, environments: string[]): boolean {
+  const normalise = (value: string) => value.trim().toLowerCase();
+  return environments.map(normalise).includes(normalise(name));
+}
+
 /**
  * Merge (or deployment) → probe the running application → either mark the
  * linked issues verified, or open a regression issue and alert owners.
