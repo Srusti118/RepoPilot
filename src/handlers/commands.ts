@@ -28,7 +28,7 @@ export const COMMANDS: Record<Command["name"], CommandSpec> = {
   assign: { usage: "/repopilot assign @user", description: "Assign the issue to a contributor.", privileged: true, scope: "issue" },
   review: { usage: "/repopilot review", description: "Re-run the AI code review on this PR.", privileged: true, scope: "pr" },
   qa: {
-    usage: "/repopilot qa [full|targeted]",
+    usage: "/repopilot qa [full/targeted]",
     description: "Run Adaptive QA (also approves QA for fork PRs).",
     privileged: true,
     scope: "pr",

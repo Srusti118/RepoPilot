@@ -61,7 +61,7 @@ const SEVERITY_PATTERNS: Array<[Severity, RegExp]> = [
 ];
 
 const TYPE_PATTERNS: Array<[IssueTriage["type"], RegExp]> = [
-  ["feature", /\b(feature request|add support|it would be (nice|great)|enhancement|proposal|suggest\w*)\b/i],
+  ["feature", /\b(feature request|please add|add support|it would be (nice|great)|enhancement|proposal|suggest\w*)\b/i],
   ["question", /^(how|why|what|is it possible|can i)\b|\?\s*$/i],
   ["docs", /\b(docs?|documentation|readme|typo)\b/i],
   ["bug", /\b(bug|error|crash\w*|broken|fail\w*|exception|regression|doesn't work|does not work)\b/i],
