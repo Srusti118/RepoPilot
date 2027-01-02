@@ -33,6 +33,7 @@ If `npm run check` passes, you're ready. For most issues you only need the tests
 |---|---|
 | `npm run check` | Typecheck, tests and build, the same as CI |
 | `npm run test:watch` | Re-run the affected tests as you type |
+| `npm run test:coverage` | Every test, with a [coverage report](docs/Testing.md#coverage) in `coverage/` |
 | `npx vitest run --dir test qa` | Run only the test files whose name contains `qa` |
 | `npm run test:bot` | Tests for the contributor bot in `.github/bot` |
 

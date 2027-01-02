@@ -24,7 +24,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      - run: npm test
+      - name: Tests with coverage
+        run: npm run test:coverage
       - name: Contributor bot tests
         run: npm run test:bot
       - run: npm run build

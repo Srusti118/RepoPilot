@@ -3,12 +3,19 @@
 ```bash
 npm test                                      # every test
 npm run test:watch                            # re-run as you type
+npm run test:coverage                         # every test, with a coverage report
 npx vitest run test/qa/plan.test.ts           # one file
 npx vitest run --dir test -t "fork PR"        # tests whose name matches
-npm run check                                 # what CI runs: typecheck, tests, bot tests, build
+npm run check                                 # what CI runs: typecheck, tests with coverage, bot tests, build
 ```
 
 Tests never use the network, a GitHub App or an AI key.
+
+## Coverage
+
+`npm run test:coverage` prints a table and writes a browsable report to `coverage/index.html`. Files that no test imports are listed with 0 %, so they're good places to start.
+
+CI fails if the totals drop below the thresholds in `vitest.config.ts`. They sit a little under the current numbers; raise them when coverage grows.
 
 ## Where tests go
 

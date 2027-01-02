@@ -33,8 +33,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run --dir test",
     "test:watch": "vitest --dir test",
+    "test:coverage": "vitest run --dir test --coverage",
     "test:bot": "node --test .github/bot/test/*.test.cjs",
-    "check": "npm run typecheck && npm test && npm run test:bot && npm run build"
+    "check": "npm run typecheck && npm run test:coverage && npm run test:bot && npm run build"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
@@ -45,6 +46,7 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/picomatch": "^4.0.3",
+    "@vitest/coverage-v8": "^5.1.2",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
