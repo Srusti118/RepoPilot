@@ -23,7 +23,20 @@ describe("heuristic triage", () => {
     expect(t.type).toBe("feature");
     expect(t.severity).toBe("low");
   });
+    it("trusts the documentation label", () => {
+    const t = heuristicTriage({ title: "Crash in the README example", body: "", labels: ["documentation"] });
+    expect(t.type).toBe("docs");
+  });
 
+  it("trusts the question label", () => {
+    const t = heuristicTriage({ title: "Login is broken", body: "", labels: ["question"] });
+    expect(t.type).toBe("question");
+  });
+
+  it("lets the bug label win over documentation", () => {
+    const t = heuristicTriage({ title: "README example crashes", body: "", labels: ["documentation", "bug"] });
+    expect(t.type).toBe("bug");
+  });
   it("asks for reproduction steps when a bug report has none", () => {
     expect(heuristicTriage({ title: "Login is broken", body: "It fails." }).missingInformation).toEqual(["Steps to reproduce"]);
   });
