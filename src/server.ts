@@ -1,12 +1,8 @@
-import { timingSafeEqual } from "node:crypto";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer } from "node:http";
 import { createNodeMiddleware, createProbot, type Probot } from "probot";
-import type { ZodType } from "zod";
 import { createAiProvider } from "./ai/client.js";
 import { createApp } from "./app.js";
-import { ErrorReportSchema, FeedbackSchema, createFeedbackIssue, recordErrorReport } from "./intake/intake.js";
-
-const MAX_BODY_BYTES = 64 * 1024;
+import { createRequestHandler, installGracefulShutdown } from "./http.js";
 
 try {
   process.loadEnvFile();
@@ -19,7 +15,7 @@ if (!process.env.APP_ID) {
   process.exit(1);
 }
 
-const probot = createProbot();
+const probot = await createProbot().ready();
 const ai = createAiProvider(probot.log);
 const webhooks = await createNodeMiddleware(createApp(ai), { probot, webhooksPath: "/api/github/webhooks" });
 
@@ -31,52 +27,15 @@ const intakeRepos = new Set(
     .filter(Boolean),
 );
 
-const server = createServer(async (req, res) => {
-  try {
-    const url = new URL(req.url ?? "/", "http://localhost");
-
-    if (req.method === "GET" && url.pathname === "/health") {
-      return json(res, 200, { ok: true, ai: ai.enabled });
-    }
-
-    const intake = url.pathname.match(/^\/api\/(feedback|errors)\/([\w.-]+)\/([\w.-]+)$/);
-    if (intake) {
-      if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" });
-      const [, kind, owner, repo] = intake;
-      return await handleIntake(req, res, kind as "feedback" | "errors", { owner: owner!, repo: repo! });
-    }
-
-    const handled = await webhooks(req, res, () => json(res, 404, { error: "Not found" }));
-    if (handled === false && !res.headersSent) json(res, 404, { error: "Not found" });
-  } catch (error) {
-    probot.log.error({ err: error }, "Request failed");
-    if (!res.headersSent) json(res, 500, { error: "Internal error" });
-  }
-});
-
-async function handleIntake(req: IncomingMessage, res: ServerResponse, kind: "feedback" | "errors", repo: { owner: string; repo: string }) {
-  if (!intakeToken) return json(res, 503, { error: "Intake disabled: set REPOPILOT_INTAKE_TOKEN" });
-  if (!bearerMatches(req.headers.authorization, intakeToken)) return json(res, 401, { error: "Unauthorized" });
-  if (intakeRepos.size && !intakeRepos.has(`${repo.owner}/${repo.repo}`.toLowerCase())) {
-    return json(res, 403, { error: "Repository not enabled for intake" });
-  }
-
-  const body = await readJson(req);
-  if (body === undefined) return json(res, 400, { error: "Body must be JSON, at most 64 KB" });
-
-  const octokit = await installationOctokit(probot, repo);
-  if (!octokit) return json(res, 404, { error: "RepoPilot is not installed on that repository" });
-
-  if (kind === "feedback") {
-    const parsed = validate(FeedbackSchema, body, res);
-    if (!parsed) return;
-    return json(res, 201, await createFeedbackIssue(octokit, repo, parsed));
-  }
-  const parsed = validate(ErrorReportSchema, body, res);
-  if (!parsed) return;
-  const result = await recordErrorReport(octokit, repo, parsed);
-  return json(res, result.created ? 201 : 200, result);
-}
+const server = createServer(createRequestHandler({
+  ai,
+  webhooks,
+  intakeToken,
+  intakeRepos,
+  getOctokit: (repo) => installationOctokit(probot, repo),
+  log: probot.log,
+}));
+installGracefulShutdown(server, probot.log);
 
 async function installationOctokit(app: Probot, repo: { owner: string; repo: string }) {
   try {
@@ -86,39 +45,6 @@ async function installationOctokit(app: Probot, repo: { owner: string; repo: str
   } catch {
     return null;
   }
-}
-
-function validate<T>(schema: ZodType<T>, body: unknown, res: ServerResponse): T | null {
-  const result = schema.safeParse(body);
-  if (result.success) return result.data;
-  json(res, 422, { error: "Invalid payload", issues: result.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })) });
-  return null;
-}
-
-function bearerMatches(header: string | undefined, token: string): boolean {
-  const given = Buffer.from(header?.replace(/^Bearer\s+/i, "") ?? "");
-  const expected = Buffer.from(token);
-  return given.length === expected.length && timingSafeEqual(given, expected);
-}
-
-async function readJson(req: IncomingMessage): Promise<unknown> {
-  const chunks: Buffer[] = [];
-  let size = 0;
-  for await (const chunk of req) {
-    size += (chunk as Buffer).length;
-    if (size > MAX_BODY_BYTES) return undefined;
-    chunks.push(chunk as Buffer);
-  }
-  try {
-    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
-  } catch {
-    return undefined;
-  }
-}
-
-function json(res: ServerResponse, status: number, body: unknown) {
-  res.writeHead(status, { "content-type": "application/json" });
-  res.end(JSON.stringify(body));
 }
 
 const port = Number(process.env.PORT ?? 3000);
