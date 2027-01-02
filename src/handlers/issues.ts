@@ -5,6 +5,7 @@ import { ensureLabels, labelSpec, upsertComment } from "../github/comments.js";
 import { fetchFiles, listSourceFiles, rankPaths } from "../github/repo-context.js";
 import type { Logger, Octokit, RepoRef } from "../github/types.js";
 import { analyzeForDeveloper, type DeveloperMode } from "../intelligence/developer-mode.js";
+import { buildDuplicateSearchQuery, detectDuplicates, type DuplicateCandidate, type RelatedIssue } from "../intelligence/duplicates.js";
 import { triageIssue } from "../intelligence/triage.js";
 import { MARKERS, renderIssueAnalysis } from "../render/markdown.js";
 
@@ -65,6 +66,12 @@ export async function analyzeIssue(ctx: IssueContext, issue: IssueData, options:
     }
   }
 
+  let related: RelatedIssue[] = [];
+  if (config.triage.detectDuplicates) {
+    const candidates = await findDuplicateCandidates(ctx, issue, triage.keywords);
+    related = await detectDuplicates(ai, { title: issue.title, body: issue.body ?? "", keywords: triage.keywords }, candidates);
+  }
+
   if (config.triage.applyLabels) {
     const labels = [`type:${triage.type}`, `severity:${triage.severity}`];
     if (dev?.difficulty === "good-first-issue") labels.push("good first issue");
@@ -77,8 +84,27 @@ export async function analyzeIssue(ctx: IssueContext, issue: IssueData, options:
     await octokit.rest.issues.addLabels({ ...repo, issue_number: issue.number, labels });
   }
 
-  await upsertComment(octokit, repo, issue.number, MARKERS.issue, renderIssueAnalysis(triage, dev, contributors));
+  await upsertComment(octokit, repo, issue.number, MARKERS.issue, renderIssueAnalysis(triage, dev, contributors, related));
   log.info({ issue: issue.number, type: triage.type, severity: triage.severity, source: triage.source }, "Issue analysed");
+}
+
+/** Make at most one GitHub Search request for open issues matching the report. Never throws. */
+async function findDuplicateCandidates(ctx: IssueContext, issue: IssueData, keywords: string[]): Promise<DuplicateCandidate[]> {
+  const { octokit, repo, log } = ctx;
+  const q = buildDuplicateSearchQuery(repo.owner, repo.repo, issue.title, keywords);
+  try {
+    const { data } = await octokit.rest.search.issuesAndPullRequests({ q, per_page: 10 });
+    return data.items
+      .filter((item) => !item.pull_request && item.number !== issue.number)
+      .map((item) => ({
+        number: item.number,
+        title: item.title,
+        body: item.body ?? null,
+      }));
+  } catch (err: unknown) {
+    log.warn({ err, issue: issue.number }, "Duplicate search failed; continuing analysis");
+    return [];
+  }
 }
 
 export async function assignIfAllowed(ctx: Pick<IssueContext, "octokit" | "repo" | "log">, issueNumber: number, login: string): Promise<boolean> {

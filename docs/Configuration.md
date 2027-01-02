@@ -39,6 +39,7 @@ Put these in `.github/repopilot.yml` in the repository RepoPilot is installed on
 |---|---|---|
 | `onlyWithLabels` | `[]` | Triage only issues with one of these labels. Empty means all |
 | `applyLabels` | `true` | Add `type:*`, `severity:*` and, when it fits, `good first issue` |
+| `detectDuplicates` | `true` | Search open issues for likely duplicates and list up to three in the analysis comment |
 
 ### `assignment`
 

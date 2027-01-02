@@ -12,6 +12,7 @@ features:
 triage:
   onlyWithLabels: []        # e.g. [bug] to triage only labelled issues
   applyLabels: true         # type:* and severity:* labels
+  detectDuplicates: true    # list possibly related open issues in the analysis comment
 
 assignment:
   suggestOnly: true         # false = also assign the top suggestion automatically

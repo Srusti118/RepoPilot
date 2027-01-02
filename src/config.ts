@@ -27,6 +27,8 @@ export const RepoPilotConfigSchema = z.object({
       onlyWithLabels: z.array(z.string()).default([]),
       /** Apply `type:*` and `severity:*` labels. */
       applyLabels: z.boolean().default(true),
+      /** Search open issues for likely duplicates and list them in the analysis comment. */
+      detectDuplicates: z.boolean().default(true),
     })
     .prefault({}),
 

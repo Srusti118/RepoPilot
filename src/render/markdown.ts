@@ -1,5 +1,6 @@
 import type { ContributorSuggestion } from "../assignment/contributors.js";
 import type { DeveloperMode } from "../intelligence/developer-mode.js";
+import type { RelatedIssue } from "../intelligence/duplicates.js";
 import type { IssueTriage } from "../intelligence/triage.js";
 import type { Finding } from "../pr/findings.js";
 import type { ReviewResult } from "../pr/review.js";
@@ -30,6 +31,7 @@ export function renderIssueAnalysis(
   triage: IssueTriage,
   dev: DeveloperMode | null,
   contributors: ContributorSuggestion[] | null,
+  related?: RelatedIssue[] | null,
 ): string {
   const parts: string[] = [MARKERS.issue, "## 🧭 RepoPilot Issue Analysis", sourceNote(triage.source)];
 
@@ -63,6 +65,14 @@ export function renderIssueAnalysis(
       "### 👥 Suggested contributors",
       bullets(contributors.map((c) => `@${c.login} — ${c.reasons.join("; ")}`)),
       "<sub>Based on recent commits to the affected files and CODEOWNERS. A maintainer can assign with `/repopilot assign @user`.</sub>",
+    );
+  }
+
+  if (related?.length) {
+    parts.push(
+      "### 🔗 Possibly related",
+      bullets(related.slice(0, 3).map((r) => `#${r.number} — ${oneLine(r.title)} _(${oneLine(r.reason)})_`)),
+      "<sub>Suggestions only — RepoPilot never closes issues or adds duplicate labels automatically.</sub>",
     );
   }
 

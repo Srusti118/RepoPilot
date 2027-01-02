@@ -58,6 +58,100 @@ describe("issues.opened", () => {
     // Suggest-only by default: nobody gets assigned.
     expect(gh.calls.some((c) => c.path.endsWith("/assignees"))).toBe(false);
   });
+
+  it("lists possibly related open issues in the analysis comment and excludes self and PRs", async () => {
+    const searchGh = fakeGitHub({
+      "GET /repos/acme/shop/git/trees/main": {
+        tree: [{ path: "src/components/CheckoutForm.tsx", type: "blob", size: 100 }],
+      },
+      "GET /repos/acme/shop/commits": [
+        { author: { login: "alice", type: "User" }, commit: { author: { date: new Date().toISOString() } } },
+      ],
+      "GET /search/issues": {
+        items: [
+          { number: 7, title: "Checkout crashes when the cart is empty", body: "Self" },
+          { number: 3, title: "Checkout crashes when cart is empty PR", body: "PR", pull_request: {} },
+          { number: 42, title: "Checkout crashes when cart is empty", body: "Error in `CheckoutForm.tsx`" },
+          { number: 43, title: "Empty cart checkout crash", body: "Error in `CheckoutForm.tsx`" },
+          { number: 44, title: "Checkout page crashes on empty cart", body: "Error in `CheckoutForm.tsx`" },
+          { number: 45, title: "Checkout crashes with empty cart", body: "Error in `CheckoutForm.tsx`" },
+        ],
+      },
+      "GET /repos/acme/shop/issues/7/comments": [],
+      "POST /repos/acme/shop/issues/7/comments": { id: 1 },
+      "POST /repos/acme/shop/labels": {},
+      "POST /repos/acme/shop/issues/7/labels": [],
+    });
+
+    await probotWith(searchGh.fetchImpl as typeof fetch).receive({
+      id: "1b",
+      name: "issues",
+      payload: {
+        action: "opened",
+        repository,
+        installation: { id: 1 },
+        sender: { login: "reporter", type: "User" },
+        issue: {
+          number: 7,
+          title: "Checkout crashes when the cart is empty",
+          body: "Steps to reproduce\n1. Empty cart\n2. Click pay\n\nError in `CheckoutForm.tsx`",
+          labels: [],
+          user: { login: "reporter" },
+        },
+      } as any,
+    });
+
+    const comment = searchGh.calls.find((c) => c.method === "POST" && c.path === "/repos/acme/shop/issues/7/comments");
+    const body: string = comment?.body.body ?? "";
+    expect(body).toContain("Possibly related");
+    expect(body).toContain("#42");
+    expect(body).not.toContain("#3 —");
+    expect(body).not.toContain("#7 —");
+    // At most 3 related issue suggestions
+    const relatedLines = body.split("### 🔗 Possibly related")[1]?.split("\n").filter((l) => l.startsWith("- #")) ?? [];
+    expect(relatedLines.length).toBeLessThanOrEqual(3);
+    // No duplicate label is added and issue is never closed
+    const labelCall = searchGh.calls.find((c) => c.method === "POST" && c.path === "/repos/acme/shop/issues/7/labels");
+    expect(labelCall?.body.labels).toEqual(["type:bug", "severity:high"]);
+    expect(searchGh.calls.some((c) => c.method === "PATCH" && c.path === "/repos/acme/shop/issues/7")).toBe(false);
+    // At most one search request
+    expect(searchGh.calls.filter((c) => c.path === "/search/issues")).toHaveLength(1);
+  });
+
+  it("still posts the analysis comment if duplicate search fails", async () => {
+    const failingSearchGh = fakeGitHub({
+      "GET /repos/acme/shop/git/trees/main": {
+        tree: [{ path: "src/components/CheckoutForm.tsx", type: "blob", size: 100 }],
+      },
+      "GET /repos/acme/shop/commits": [],
+      "GET /repos/acme/shop/issues/7/comments": [],
+      "POST /repos/acme/shop/issues/7/comments": { id: 1 },
+      "POST /repos/acme/shop/labels": {},
+      "POST /repos/acme/shop/issues/7/labels": [],
+    });
+
+    await probotWith(failingSearchGh.fetchImpl as typeof fetch).receive({
+      id: "1c",
+      name: "issues",
+      payload: {
+        action: "opened",
+        repository,
+        installation: { id: 1 },
+        sender: { login: "reporter", type: "User" },
+        issue: {
+          number: 7,
+          title: "Checkout crashes when the cart is empty",
+          body: "Error in `CheckoutForm.tsx`",
+          labels: [],
+          user: { login: "reporter" },
+        },
+      } as any,
+    });
+
+    const comment = failingSearchGh.calls.find((c) => c.method === "POST" && c.path === "/repos/acme/shop/issues/7/comments");
+    expect(comment?.body.body).toContain("RepoPilot Issue Analysis");
+    expect(comment?.body.body).not.toContain("Possibly related");
+  });
 });
 
 describe("pull_request.opened", () => {
