@@ -159,7 +159,9 @@ Per-repository options go in `.github/repopilot.yml`: start from [`templates/rep
 
 ```bash
 npm install
-npm run check        # typecheck, tests and build, the same as CI
+npm run check        # typecheck, schema check, tests and build, the same as CI
+npm run schema       # regenerate schema/repopilot.schema.json from src/config.ts
+npm run schema:check # verify the generated schema is current and the YAML template is valid
 npm run test:watch   # re-run tests as you work
 npm run dev          # start the app in watch mode (needs a registered App)
 ```
