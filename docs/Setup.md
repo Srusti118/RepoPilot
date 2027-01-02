@@ -30,7 +30,7 @@ npm run build
 npm start          # or: npm run dev, which restarts on changes
 ```
 
-Check it with `curl http://localhost:3000/health`, which returns `{"ok":true,"ai":true}` (`ai` is false without a key).
+Check it with `curl http://localhost:3000/health`, which returns `{"ok":true,"ai":true,"version":"0.1.0"}` (`ai` is false without a key).
 
 ### Receiving webhooks on your machine
 

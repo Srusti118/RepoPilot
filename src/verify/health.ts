@@ -1,4 +1,5 @@
 import type { RepoPilotConfig } from "../config.js";
+import { VERSION } from "../version.js";
 
 export type HealthCheck = RepoPilotConfig["verification"]["healthChecks"][number];
 
@@ -23,7 +24,7 @@ async function probe(check: HealthCheck, fetchImpl: typeof fetch): Promise<Healt
     const response = await fetchImpl(check.url, {
       redirect: "follow",
       signal: AbortSignal.timeout(check.timeoutMs),
-      headers: { "user-agent": "RepoPilot-Verification/0.1" },
+      headers: { "user-agent": `RepoPilot-Verification/${VERSION}` },
     });
     const durationMs = Date.now() - started;
     if (response.status !== check.expectStatus) {
